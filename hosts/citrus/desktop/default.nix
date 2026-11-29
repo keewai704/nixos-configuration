@@ -119,6 +119,7 @@
       pkgs.bitwarden-desktop
       pkgs.ddcutil
       pkgs.jq
+      pkgs.ppsspp
       pkgs.wl-clipboard
     ];
   };
