@@ -278,18 +278,6 @@
         "type": "github"
       }
     },
-    "discord-phoenix": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-VtT7s41tQdnSYZjCFyygSggg8CN38q/19vxtD+lU/yw=",
-        "type": "file",
-        "url": "https://dl.redeem.saarland/desktop/2233/linux-x64.AppImage"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://dl.redeem.saarland/desktop/2233/linux-x64.AppImage"
-      }
-    },
     "edcb": {
       "flake": false,
       "locked": {
@@ -1220,7 +1208,6 @@
         "claude-code": "claude-code",
         "claude-code-japanese-guard": "claude-code-japanese-guard",
         "codex": "codex",
-        "discord-phoenix": "discord-phoenix",
         "edcb": "edcb",
         "foxmcp": "foxmcp",
         "hiragino-fonts": "hiragino-fonts",
@@ -1254,7 +1241,6 @@
         "plamo-app": "plamo-app",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
-        "sunbird-loader": "sunbird-loader",
         "sunshine": "sunshine",
         "t3code-nightly": "t3code-nightly",
         "torne-driver": "torne-driver",
@@ -1283,18 +1269,6 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
-      }
-    },
-    "sunbird-loader": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-bXC6hdaxRspp3vurrNoF/Lny0rAMjFIG0nNHd+0BK8Y=",
-        "type": "file",
-        "url": "https://assets.sunbird.tools/plugins/libphoenix-linux-x86_64.so"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://assets.sunbird.tools/plugins/libphoenix-linux-x86_64.so"
       }
     },
     "sunshine": {
