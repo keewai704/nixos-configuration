@@ -1,6 +1,7 @@
 {
   config,
   cudaPkgs,
+  inputs,
   lib,
   pkgs,
   ...
@@ -39,11 +40,18 @@ in
 {
   services.sunshine = {
     enable = true;
-    package = cudaPkgs.sunshine;
+    package = cudaPkgs.sunshine.overrideAttrs (old: {
+      src = inputs.sunshine;
+      ui = old.ui.overrideAttrs { src = inputs.sunshine; };
+      env = old.env // {
+        COMMIT = inputs.sunshine.rev;
+      };
+    });
     openFirewall = true;
     settings = {
       capture = "wlr";
       output_name = "sunshine";
+      usb_wired_streaming_enabled = "enabled";
     };
     applications.apps = [
       (app "拡張ディスプレイ" "extend" [ ])
@@ -56,6 +64,8 @@ in
       (app "ミラー" "mirror" [ ])
     ];
   };
+
+  services.usbmuxd.enable = true;
 
   systemd.user.services.sunshine.serviceConfig.ExecStopPost = "-${lib.getExe display} restore";
 }

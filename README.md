@@ -262,6 +262,7 @@ Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面
 アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度とリフレッシュレートの Hyprland の仮想出力（headless）`sunshine` を作ります。
 「ミラー」はメインモニターをそのまま配信し、Sunshine がクライアントの解像度とフレームレートに合わせて変換します。
 仮想出力は接続中だけ存在し、セッション終了時や Sunshine の停止時に消して、外したモニターを戻します。
+Sunshine は VoidLink の USB 有線接続に対応した [keewai704/Sunshine](https://github.com/keewai704/Sunshine) のフォークで、usbmuxd を通して USB でつないだ iPad や iPhone と通信します。
 初回は `https://localhost:47990` で Web UI のログイン情報を作り、Moonlight の PIN でペアリングします。
 
 M.2 は GPT の3パーティション構成です。[hardware-configuration.nix](hosts/citrus/hardware-configuration.nix) が

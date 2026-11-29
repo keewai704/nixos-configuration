@@ -933,11 +933,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795953916,
-        "narHash": "sha256-6Eooem8yKceY7SDZRjdfS2TSANmRObfBv549F5eMCnM=",
+        "lastModified": 1795964878,
+        "narHash": "sha256-sCsENcOPO00iNk6aqdjQ/I+8uSpfW4Zgz0GzXPyQ1zw=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "d12027edccc8be14456e4b0214885f54689f40e2",
+        "rev": "b555ac69f174512fae7cbc9492656befe5089e74",
         "type": "github"
       },
       "original": {
@@ -1255,6 +1255,7 @@
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "sunbird-loader": "sunbird-loader",
+        "sunshine": "sunshine",
         "t3code-nightly": "t3code-nightly",
         "torne-driver": "torne-driver",
         "tsreplace": "tsreplace",
@@ -1294,6 +1295,25 @@
       "original": {
         "type": "file",
         "url": "https://assets.sunbird.tools/plugins/libphoenix-linux-x86_64.so"
+      }
+    },
+    "sunshine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795966511,
+        "narHash": "sha256-YVucqTuwsw+DmTsLK/7WVyp5H/a1Ma9WymUJEt+6pXg=",
+        "ref": "main",
+        "rev": "8ab285514c9b6dde2bd9a599083f6d9aeb621b67",
+        "revCount": 3617,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/keewai704/Sunshine"
+      },
+      "original": {
+        "ref": "main",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/keewai704/Sunshine"
       }
     },
     "systems": {

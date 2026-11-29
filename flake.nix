@@ -28,6 +28,11 @@
       flake = false;
     };
 
+    sunshine = {
+      url = "git+https://github.com/keewai704/Sunshine?ref=main&submodules=1";
+      flake = false;
+    };
+
     mirakc = {
       url = "git+https://github.com/mirakc/mirakc?ref=release";
       flake = false;
