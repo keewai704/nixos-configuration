@@ -58,6 +58,7 @@ let
 
   settings = builtins.toJSON {
     barScreens = "primary";
+    compositor."general:layout" = "dwindle";
     dockEnabled = false;
     pureBlack = true;
     terminalGround = "classic";

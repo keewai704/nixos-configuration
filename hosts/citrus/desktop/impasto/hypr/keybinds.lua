@@ -1,4 +1,3 @@
-local columns = require("custom.columns")
 local scratchpad = "special:scratchpad"
 
 local function rebind(combination, action, options)
@@ -15,7 +14,6 @@ local function toggle_floating()
     if not window.floating then
         hl.dispatch(hl.dsp.window.center())
     end
-    columns.refit()
 end
 
 local function switch_floating_focus()
@@ -67,21 +65,16 @@ local function move_to_workspace(index)
     end
 end
 
-local function then_refit(message)
-    return function()
-        hl.dispatch(hl.dsp.layout(message))
-        columns.refit()
-    end
-end
-
-local function resize_height(fraction)
+local function resize(axis, fraction)
     return function()
         local monitor = hl.get_active_monitor()
         if not monitor then
             return
         end
-        local step = math.floor(monitor.height / (monitor.scale or 1) * fraction)
-        hl.dispatch(hl.dsp.window.resize({ x = 0, y = step, relative = true }))
+        local scale = monitor.scale or 1
+        local x = axis == "x" and math.floor(monitor.width / scale * fraction) or 0
+        local y = axis == "y" and math.floor(monitor.height / scale * fraction) or 0
+        hl.dispatch(hl.dsp.window.resize({ x = x, y = y, relative = true }))
     end
 end
 
@@ -93,13 +86,6 @@ rebind("SUPER + J", hl.dsp.focus({ direction = "d" }), { description = "Windows 
 rebind("SUPER + K", hl.dsp.focus({ direction = "u" }), { description = "Windows · Focus the window up (K)" })
 rebind("SUPER + L", hl.dsp.focus({ direction = "r" }), { description = "Windows · Focus the window right (L)" })
 rebind("SUPER + F1", hl.dsp.window.cycle_next(), { description = "Windows · Focus the next window" })
-rebind("SUPER + mouse_up", hl.dsp.layout("focus l"), { description = "Windows · Focus the column left, from the wheel" })
-rebind("SUPER + mouse_down", hl.dsp.layout("focus r"), { description = "Windows · Focus the column right, from the wheel" })
-
-rebind("SUPER + SHIFT + left", hl.dsp.layout("swapcol l"), { description = "Windows · Move the column left" })
-rebind("SUPER + SHIFT + right", hl.dsp.layout("swapcol r"), { description = "Windows · Move the column right" })
-rebind("SUPER + comma", then_refit("consume_or_expel prev"), { description = "Windows · Consume into the column left" })
-rebind("SUPER + period", then_refit("consume_or_expel next"), { description = "Windows · Consume into the column right" })
 
 rebind("SUPER + T", toggle_floating, { description = "Windows · Float or tile the window (T)" })
 rebind("SUPER + SHIFT + T", switch_floating_focus, { description = "Windows · Switch focus between floating and tiled" })
@@ -108,14 +94,12 @@ rebind("SUPER + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "tog
        { description = "Windows · Maximise to the edges" })
 rebind("SUPER + CTRL + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }),
        { description = "Windows · Maximise" })
-rebind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Windows · Next column width" })
-rebind("SUPER + SHIFT + R", hl.dsp.layout("colresize -conf"), { description = "Windows · Previous column width" })
-rebind("SUPER + minus", hl.dsp.layout("colresize -0.02"), { repeating = true, description = "Windows · Narrow the column" })
-rebind("SUPER + equal", hl.dsp.layout("colresize +0.02"), { repeating = true, description = "Windows · Widen the column" })
-rebind("SUPER + CTRL + minus", resize_height(-0.02), { repeating = true, description = "Windows · Shorten the window" })
-rebind("SUPER + CTRL + equal", resize_height(0.02), { repeating = true, description = "Windows · Heighten the window" })
+rebind("SUPER + minus", resize("x", -0.02), { repeating = true, description = "Windows · Narrow the window" })
+rebind("SUPER + equal", resize("x", 0.02), { repeating = true, description = "Windows · Widen the window" })
+rebind("SUPER + CTRL + minus", resize("y", -0.02), { repeating = true, description = "Windows · Shorten the window" })
+rebind("SUPER + CTRL + equal", resize("y", 0.02), { repeating = true, description = "Windows · Heighten the window" })
 
-rebind("SUPER + W", hl.dsp.group.toggle(), { description = "Windows · Tab the column" })
+rebind("SUPER + W", hl.dsp.group.toggle(), { description = "Windows · Tab the window" })
 rebind("SUPER + ALT + right", hl.dsp.group.next(), { description = "Windows · Next tab" })
 rebind("SUPER + ALT + left", hl.dsp.group.prev(), { description = "Windows · Previous tab" })
 
