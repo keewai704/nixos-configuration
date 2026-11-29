@@ -2,6 +2,7 @@
 {
   imports = [
     ./home-manager.nix
+    ./memory.nix
     ./network.nix
     ./nix.nix
     ./secrets.nix
