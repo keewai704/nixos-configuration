@@ -46,7 +46,7 @@
     "amatsukaze-artifacts": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-F7LrBs1of2MHLfuFSvUXAqbeokDgy79+T6JQVaUPSfc=",
+        "narHash": "sha256-mvlB2JQOgFNnMcNcpP3u0E0gbDeKudCdHHq/t858t0k=",
         "type": "file",
         "url": "https://api.github.com/repos/rigaya/Amatsukaze/actions/artifacts?per_page=100"
       },
@@ -182,11 +182,11 @@
     "cc-safety-net": {
       "flake": false,
       "locked": {
-        "lastModified": 1795862545,
-        "narHash": "sha256-uS5z09SDgi/CbzKl2jSUi6kecS77R8DwiwntuEB9cjA=",
+        "lastModified": 1795953356,
+        "narHash": "sha256-dOmNIOMmcSLw6hVCRlSz/g/3dEzlSFhiVL93WS4WKuI=",
         "ref": "main",
-        "rev": "cda6c3d204a495723bd836938cc5e2b6c57b2457",
-        "revCount": 2101,
+        "rev": "a0ca1cbee3902824093ff61b52bc50eb94e0ce87",
+        "revCount": 2102,
         "type": "git",
         "url": "https://github.com/kenryu42/cc-safety-net"
       },
@@ -203,11 +203,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795858159,
-        "narHash": "sha256-J3CQNx72i/3bZQHAO0KCVHMDU39pKLEivbJ5AH21stY=",
+        "lastModified": 1795955833,
+        "narHash": "sha256-yKwzLMRbzNpnlV191/owGYttP7IPi8l9C+KD0jlzcug=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "ad6ed555d660b439a436d05fb061026d28e6f520",
+        "rev": "f8f2d2fd9ffedc12104159061742a085d6c56a27",
         "type": "github"
       },
       "original": {
@@ -933,11 +933,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795871442,
-        "narHash": "sha256-tspVdmT/izudzrs10n3abbWiU1SUSEwV6v7Ud9UxcE0=",
+        "lastModified": 1795953916,
+        "narHash": "sha256-6Eooem8yKceY7SDZRjdfS2TSANmRObfBv549F5eMCnM=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "d2b066a75f8ecc11a9701ce7221157613464395b",
+        "rev": "d12027edccc8be14456e4b0214885f54689f40e2",
         "type": "github"
       },
       "original": {
@@ -949,11 +949,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-pAEASBc6wof0S58XcSEdZoQ2iFQDkCnZwH+wFLrkd1Q=",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "lastModified": 1795546490,
+        "narHash": "sha256-35vVm59QE15oPhDJ2y2J03w+h/4XTMJvvDMP3zRSrY0=",
+        "rev": "58d0d3e9d527ca7263be6a45d1f86eacdc700dab",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1125864.2786a2a72088/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.11pre1129576.58d0d3e9d527/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -1344,11 +1344,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1795908064,
-        "narHash": "sha256-eqhPCxQOvbHur0kHer7HiJlw/sjKccoZl1oJM/vJY2s=",
+        "lastModified": 1795955282,
+        "narHash": "sha256-C+X2YpbOxUfql12T9C3/Xn4NrVv/Shjz7KF71WpQ3Eo=",
         "ref": "master",
-        "rev": "f47f0ea41a80b6de54af5df299f7c8d05dc23d84",
-        "revCount": 589,
+        "rev": "f4f24b55603b0a3f8406a7d2deb99d4eb5aad081",
+        "revCount": 591,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
