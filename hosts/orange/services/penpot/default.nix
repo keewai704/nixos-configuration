@@ -18,7 +18,7 @@ let
   assetsDir = "${dataRoot}/assets";
   postgresDir = "${dataRoot}/postgres";
   publicUri = "${tailnetOrigin}/penpot/";
-  penpotFlags = "disable-registration disable-email-verification enable-prepl-server enable-mcp enable-access-tokens";
+  penpotFlags = "disable-registration disable-email-verification enable-prepl-server enable-mcp enable-access-tokens disable-admin-console";
   maxBodySize = "367001600";
 
   databaseEnv = {
@@ -28,7 +28,6 @@ let
   };
 
   containerNames = [
-    "penpot-admin-console"
     "penpot-backend"
     "penpot-exporter"
     "penpot-frontend"
@@ -74,7 +73,6 @@ in
       volumes = [ "${assetsDir}:/opt/data/assets" ];
       dependsOn = [
         "penpot-backend"
-        "penpot-admin-console"
         "penpot-mcp"
         "penpot-exporter"
       ];
@@ -82,7 +80,7 @@ in
         PENPOT_FLAGS = penpotFlags;
         PENPOT_PUBLIC_URI = publicUri;
         PENPOT_HTTP_SERVER_MAX_BODY_SIZE = maxBodySize;
-        PENPOT_ADMIN_CONSOLE_URI = "http://penpot-admin-console:3000";
+        PENPOT_ADMIN_CONSOLE_URI = "";
       };
       extraOptions = networkOptions "penpot-frontend";
     };
@@ -106,18 +104,6 @@ in
         PENPOT_TELEMETRY_ENABLED = "false";
       };
       extraOptions = networkOptions "penpot-backend";
-    };
-
-    penpot-admin-console = {
-      image = "penpotapp/admin-console:${penpotVersion}";
-      autoStart = true;
-      environmentFiles = [ "/run/agenix/penpot-secret-key" ];
-      dependsOn = [ "penpot-postgres" ];
-      environment = databaseEnv // {
-        PENPOT_PUBLIC_URI = publicUri;
-        PENPOT_INTERNAL_URI = "http://penpot-frontend:8080";
-      };
-      extraOptions = networkOptions "penpot-admin-console";
     };
 
     penpot-mcp = {
