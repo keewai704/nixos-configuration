@@ -65,6 +65,8 @@ in
     };
   };
 
+  virtualisation.oci-containers.backend = "docker";
+
   virtualisation.oci-containers.containers = {
     penpot-frontend = {
       image = "penpotapp/frontend:${penpotVersion}";
