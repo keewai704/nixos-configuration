@@ -40,7 +40,6 @@ let
   networkOptions = name: [
     "--network=${penpotNetwork}"
     "--network-alias=${name}"
-    "--restart=always"
   ];
 in
 {
