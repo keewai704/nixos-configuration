@@ -182,7 +182,7 @@ in
     wants = [ "penpot-docker-network.service" ];
     serviceConfig.RestartSec = "5s";
     startLimitBurst = 60;
-    startLimitIntervalSec = "30min";
+    startLimitIntervalSec = 1800;
   });
 
   services.nginx.virtualHosts.${tailnetHostname}.locations = {
