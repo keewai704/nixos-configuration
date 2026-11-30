@@ -180,11 +180,17 @@ in
   // lib.genAttrs (map (name: "docker-${name}") containerNames) (_: {
     after = [ "penpot-docker-network.service" ];
     wants = [ "penpot-docker-network.service" ];
+    restartSec = "5s";
+    startLimitBurst = 60;
+    startLimitIntervalSec = "30min";
   });
 
   services.nginx.virtualHosts.${tailnetHostname}.locations = {
     "= /penpot".return = "308 ${tailnetOrigin}/penpot/";
-    "^~ /penpot/" = mkProxyLocation { port = penpotPort; };
+    "^~ /penpot/" = mkProxyLocation {
+      port = penpotPort;
+      path = "/";
+    };
   };
 
   orange.healthMonitor = {
