@@ -51,7 +51,10 @@ in
 
   systemd.tmpfiles.settings.penpot = {
     "${dataRoot}".d = { };
-    "${assetsDir}".d = { };
+    "${assetsDir}".d = {
+      user = "1001";
+      group = "1001";
+    };
     "${postgresDir}".d = { };
   };
 
