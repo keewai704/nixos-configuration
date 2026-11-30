@@ -7,6 +7,7 @@
     ./immich-ml-schedule
     ./local-backup
     ./maintenance.nix
+    ./penpot
     ./samba.nix
     ./searxng.nix
     ./smart-tests.nix

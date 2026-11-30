@@ -17,6 +17,7 @@ in
   lanBroadcast = "192.168.11.255";
   nginxPort = 8000;
   t3codePort = 3773;
+  penpotPort = 9001;
   searxngPort = 8888;
   smartDevices = [
     "/dev/sda"
