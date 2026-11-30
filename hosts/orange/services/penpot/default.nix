@@ -180,7 +180,7 @@ in
   // lib.genAttrs (map (name: "docker-${name}") containerNames) (_: {
     after = [ "penpot-docker-network.service" ];
     wants = [ "penpot-docker-network.service" ];
-    restartSec = "5s";
+    serviceConfig.RestartSec = "5s";
     startLimitBurst = 60;
     startLimitIntervalSec = "30min";
   });
