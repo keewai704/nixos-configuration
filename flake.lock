@@ -684,8 +684,8 @@
     "millennium-plugin-hltb": {
       "flake": false,
       "locked": {
-        "lastModified": 1789696208,
-        "narHash": "sha256-Mc29zUjMfrKEqQvDUwanWZrwiDkYmKio7YGdVIWXcWQ=",
+        "lastModified": 1796217365,
+        "narHash": "sha256-YsmFX9DBFSNlMmnyBWAdkVPqt/2srmBuRcFBMXR1Rhs=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=f685622bace6c63a70a24265f72fabd32aa497b5&n=hltb-for-millennium.zip"
       },
