@@ -249,9 +249,13 @@ Immich は orange の [citrus-wake](hosts/orange/services/citrus-wake/) に推�
 [immich-machine-learning.nix](hosts/citrus/services/immich-machine-learning.nix) へ中継します。
 citrus が応答しないときは起こさずに 503 を返します。
 機械学習のキューは普段は止めておき、[immich-ml-schedule](hosts/orange/services/immich-ml-schedule/) が
-平日 9 時に citrus を Wake-on-LAN で起こしてキューを流し、自分で起こした場合は終わったらサスペンドさせます。
+平日 17 時 5 分（Lumine 2 が遊び終えた後）に citrus を Wake-on-LAN で起こしてキューを流し、自分で起こした場合は終わったらサスペンドさせます。
 キュー操作に使う Immich の API キーは [secrets/immich-api-key.age](secrets/immich-api-key.age) を agenix で復号し、
 systemd の資格情報としてサービスに渡します。
+
+[lumine2/](hosts/citrus/desktop/lumine2/) は、ゲームを遊ぶ AI の [Lumine 2](https://github.com/LumineResearch/Lumine2) を独自の省メモリ推論エンジンで動かし、平日 9 時から 17 時まで原神を遊ばせます。
+systemd のユーザーユニット `lumine2.target` がサーバー、ゲーム（1920×1080 の窓）、クライアントをまとめて起動・停止し、`lumine2-summary.timer` が 30 分ごとにプレイ内容を DeepSeek で要約して `/mnt/data/lumine2/client/summaries.md` に書き足します。
+citrus が眠っていれば 8 時 57 分に RTC で起こします。動いている間は `gpu-workloads.target` を止めます。
 
 日本語入力は fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です。
 Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が impasto のパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版に加えて rbw を入れ、impasto の島に Bitwarden のパネル（フォークのコミット）を足して SUPER+B で開きます。パネルは rbw を呼び、一覧と項目の詳細（ログイン、カード、ID、SSH 鍵、ノート、カスタムフィールド、履歴）を公式クライアントの並びで表示します。アカウントのメールアドレスとサーバーの URL はパネルの中で設定し、リポジトリには書きません。

@@ -86,13 +86,132 @@ let
 
     meta.mainProgram = "lumine2-client";
   };
+
+  game = pkgs.writers.writePython3Bin "lumine2-game" {
+    libraries = [ pkgs.python3Packages.evdev ];
+    flakeIgnore = [
+      "E501"
+      "W503"
+    ];
+  } (builtins.readFile ./game.py);
+
+  summarize = pkgs.writeShellApplication {
+    name = "lumine2-summarize";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.gnused
+      pkgs.libnotify
+      pkgs.systemd
+    ];
+    text = builtins.readFile ./summarize.sh;
+  };
+
+  sg = "/run/wrappers/bin/sg";
+  target = "lumine2.target";
+  weekdays = "Mon..Fri";
+  systemctl = lib.getExe' pkgs.systemd "systemctl";
+
+  member = lib.recursiveUpdate {
+    Unit.PartOf = [ target ];
+    Install.WantedBy = [ target ];
+  };
+
+  timer = description: calendar: {
+    Unit.Description = description;
+    Timer.OnCalendar = calendar;
+    Install.WantedBy = [ "timers.target" ];
+  };
+
+  oneshot = description: command: {
+    Unit.Description = description;
+    Service = {
+      Type = "oneshot";
+      ExecStart = command;
+    };
+  };
 in
 {
   hardware.uinput.enable = true;
   users.users.keewai.extraGroups = [ "uinput" ];
 
-  home-manager.users.keewai.home.packages = [
-    client
-    server
-  ];
+  systemd = {
+    timers.lumine2-wake = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "${weekdays} 08:57";
+        WakeSystem = true;
+      };
+    };
+    services.lumine2-wake = {
+      description = "Wake Citrus before Lumine 2 plays";
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe' pkgs.coreutils "true";
+      };
+    };
+  };
+
+  home-manager.users.keewai = {
+    home.packages = [
+      client
+      game
+      server
+    ];
+
+    systemd.user = {
+      targets.lumine2.Unit.Description = "Lumine 2 playing Genshin Impact";
+
+      services = {
+        lumine2-server = member {
+          Unit.Description = "Lumine 2 inference server";
+          Service = {
+            ExecStart = lib.getExe server;
+            TimeoutStopSec = 60;
+          };
+        };
+
+        lumine2-game = member {
+          Unit = {
+            Description = "Genshin Impact for Lumine 2";
+            After = [ "lumine2-server.service" ];
+          };
+          Service = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = "${sg} uinput -c '${lib.getExe game} start'";
+            ExecStop = "${lib.getExe game} stop";
+            TimeoutStartSec = 900;
+            TimeoutStopSec = 120;
+          };
+        };
+
+        lumine2-client = member {
+          Unit = {
+            Description = "Lumine 2 game client";
+            After = [ "lumine2-game.service" ];
+            Requires = [ "lumine2-game.service" ];
+          };
+          Service = {
+            ExecStart = "${sg} uinput -c '${lib.getExe client} --game genshin_impact_en'";
+            Restart = "on-failure";
+            RestartSec = 10;
+          };
+        };
+
+        lumine2-start = oneshot "Start Lumine 2" "${systemctl} --user start ${target}";
+        lumine2-stop = oneshot "Stop Lumine 2" "${systemctl} --user stop ${target}";
+        lumine2-summary = oneshot "Summarize Lumine 2 play" "${lib.getExe summarize} 30min";
+      };
+
+      timers = {
+        lumine2-start = timer "Start Lumine 2 on weekday mornings" "${weekdays} 09:00";
+        lumine2-stop = timer "Stop Lumine 2 on weekday evenings" "${weekdays} 17:00";
+        lumine2-summary = timer "Summarize Lumine 2 play every 30 minutes" [
+          "${weekdays} 09..16:30"
+          "${weekdays} 10..17:00"
+        ];
+      };
+    };
+  };
 }

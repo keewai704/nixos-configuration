@@ -10,7 +10,7 @@ let
     flakeIgnore = [ "E501" ];
   } (builtins.readFile ./discord-presence.py);
 
-  command = "${lib.getExe discordPresence} & %command% -screen-width 5120 -screen-height 2160 -screen-fullscreen 1";
+  command = "${lib.getExe discordPresence} & %command% \${GENSHIN_SCREEN_ARGS:--screen-width 5120 -screen-height 2160 -screen-fullscreen 1}";
 in
 {
   imports = [ inputs.aagl.nixosModules.default ];

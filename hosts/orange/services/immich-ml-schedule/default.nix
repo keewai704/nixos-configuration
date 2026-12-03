@@ -61,6 +61,6 @@ in
 
   systemd.timers.immich-ml-schedule = {
     wantedBy = [ "timers.target" ];
-    timerConfig.OnCalendar = "Mon..Fri 09:00";
+    timerConfig.OnCalendar = "Mon..Fri 17:05";
   };
 }
