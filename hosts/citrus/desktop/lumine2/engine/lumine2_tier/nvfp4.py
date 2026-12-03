@@ -153,7 +153,7 @@ def _quantize_rows(
 def quantize_activation(x):
     rows, cols = x.shape
     groups = cols // GROUP
-    amax = x.abs().amax().float().reshape(1)
+    amax = torch.linalg.vector_norm(x, float("inf"), dtype=torch.float32).reshape(1)
     out = torch.empty((rows, cols // 2), dtype=torch.uint8, device=x.device)
     scales = torch.empty(
         _padded_scale_count(rows, groups), dtype=torch.float8_e4m3fn, device=x.device

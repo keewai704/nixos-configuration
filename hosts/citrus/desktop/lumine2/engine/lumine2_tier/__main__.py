@@ -157,6 +157,14 @@ _original_load_weights = engine.load_weights
 
 
 def install():
+    if os.environ.get("LUMINE2_TIER_FMHA", "f16") == "f16":
+        from lumine2_tier import fmha
+
+        fmha.install()
+    if os.environ.get("LUMINE2_TIER_VIT_ATTN", "fp8") == "fp8":
+        from lumine2_tier import vit
+
+        vit.install()
     engine.safetensors_load_file = engine.load_file
     engine.load_file = _load_file
     engine.load_weights = _load_weights
