@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -40,6 +41,15 @@ def api(method, path, body=None):
 
 def command(name, verb):
     api("PUT", f"/jobs/{name}", {"command": verb, "force": False})
+
+
+def start(name):
+    try:
+        command(name, "start")
+    except urllib.error.HTTPError as error:
+        if error.code != 400:
+            raise
+        print(f"{name} is already running", flush=True)
 
 
 def pause():
@@ -91,7 +101,7 @@ def run():
         for name in INFERENCE_QUEUES:
             command(name, "resume")
         for name in QUEUED_JOBS:
-            command(name, "start")
+            start(name)
         wait_until_idle()
     finally:
         try:
