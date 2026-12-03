@@ -566,6 +566,23 @@
         "url": "https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip"
       }
     },
+    "llama-cpp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796304996,
+        "narHash": "sha256-0P75svXgivUh36OunI7kf9i2qZAdmwDAz/cSvInPpwE=",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "d4adfb478e8f217a971686ed37a8cedd7c9cc7dd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ggml-org",
+        "ref": "master",
+        "repo": "llama.cpp",
+        "type": "github"
+      }
+    },
     "lumine2": {
       "flake": false,
       "locked": {
@@ -1232,6 +1249,7 @@
         "impasto": "impasto",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
+        "llama-cpp": "llama-cpp",
         "lumine2": "lumine2",
         "mamba-ssm": "mamba-ssm",
         "mcp-python-sdk-v1": "mcp-python-sdk-v1",

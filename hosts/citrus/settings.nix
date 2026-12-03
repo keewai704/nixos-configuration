@@ -14,6 +14,8 @@ in
 
   sttPort = 8010;
   plamoPort = 8020;
+  inklingPort = 8030;
+  inklingBackendPort = 8031;
   gpuApiClients = [
     "100.65.216.48"
     "fd7a:115c:a1e0::832c:d831"

@@ -37,7 +37,7 @@ flake.nix
 │   ├── modules/common
 │   └── hosts/citrus
 │       ├── desktop/         Hyprland・impasto・アプリの配色・日本語入力・フォント・壁紙
-│       └── services/        GPU サービス（STT・PLaMo・Immich の機械学習）、Wake-on-LAN、Web 公開
+│       └── services/        GPU サービス（STT・PLaMo・Inkling・Immich の機械学習）、Wake-on-LAN、Web 公開
 └── nixosConfigurations.citrus-installer
     └── hosts/citrus/installer/  インストーラーISO（デスクトップ構成＋インストーラー）
 ```
@@ -244,6 +244,10 @@ OpenCode Go のモジュールは `/run/agenix/opencode-api-key` のキーで `h
 OpenAI 互換の文字起こし API を `https://citrus.tail1e65cd.ts.net/stt/v1` で提供します（[stt-server/](hosts/citrus/services/stt-server/)）。
 RE-USE でノイズ除去してから Whisper large-v3 で文字起こしし、接続元は [settings.nix](hosts/citrus/settings.nix) の端末に限ります。
 
+OpenAI 互換のチャット API を `https://citrus.tail1e65cd.ts.net/inkling/v1` で提供します（[inkling/](hosts/citrus/services/inkling/)）。
+Inkling 2 Mini Unbound v3.1 の IQ3_XXS 量子化を、flake 入力の llama.cpp master で 256k トークンの文脈（KV キャッシュは q4_0）で動かします。
+最初の要求で起動し、15 分使わなければ止まります。動いている間は VRAM を空けるため PLaMo、STT、Immich の機械学習を止め、止まると PLaMo と STT を起動し直します。
+
 orange の Immich の機械学習は citrus の GPU で実行します。
 Immich は orange の [citrus-wake](hosts/orange/services/citrus-wake/) に推論を依頼し、citrus-wake が
 [immich-machine-learning.nix](hosts/citrus/services/immich-machine-learning.nix) へ中継します。
@@ -260,7 +264,7 @@ citrus が眠っていれば 8 時 57 分に RTC で起こします。動いて�
 日本語入力は fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です。
 Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が impasto のパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版に加えて rbw を入れ、impasto の島に Bitwarden のパネル（フォークのコミット）を足して SUPER+B で開きます。パネルは rbw を呼び、一覧と項目の詳細（ログイン、カード、ID、SSH 鍵、ノート、カスタムフィールド、履歴）を公式クライアントの並びで表示します。アカウントのメールアドレスとサーバーの URL はパネルの中で設定し、リポジトリには書きません。
 ブラウザーは Zen Browser を [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、[zen-browser](hosts/citrus/desktop/zen-browser/default.nix) でポリシーと Sine（mod マネージャー）を設定します。配色は [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能をポリシーで入れて付けます。Zen は既定で Firefox のテーマを無視するので `zen.theme.disable-lightweight` を切り、[pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css)（上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています）を userChrome.css に入れて、テーマの色を Zen 独自の配色変数とワークスペースの背景に渡します。impasto のパレットが変わるたびに `~/.config/impasto/palette-hooks/zen` が pywal 形式の `~/.config/impasto/pywalfox/wal/colors.json` を書き直して `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、この色ファイルを読むように起動します。
-Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、impasto のパレットが変わるたびに `~/.config/impasto/palette-hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（Immich の機械学習、PLaMo、STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は impasto のパレットから `~/.config/heroic/themes/impasto.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
+Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、impasto のパレットが変わるたびに `~/.config/impasto/palette-hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（Immich の機械学習、Inkling、PLaMo、STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は impasto のパレットから `~/.config/heroic/themes/impasto.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
 
 Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面を受け取れます（[sunshine/](hosts/citrus/desktop/sunshine/)）。
 アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度とリフレッシュレートの Hyprland の仮想出力（headless）`sunshine` を作ります。

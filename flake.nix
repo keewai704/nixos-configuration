@@ -200,6 +200,11 @@
       flake = false;
     };
 
+    llama-cpp = {
+      url = "github:ggml-org/llama.cpp/master";
+      flake = false;
+    };
+
     plamo-app = {
       url = "git+https://github.com/keewai704/plamo-app?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";

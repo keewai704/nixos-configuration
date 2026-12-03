@@ -24,15 +24,23 @@ in
         [
           "immich-machine-learning"
           "immich-machine-learning-proxy"
+          "inkling-server"
+          "inkling-server-proxy"
         ]
         (_: {
           partOf = [ target ];
         });
 
-  systemd.sockets.immich-machine-learning-proxy = {
-    partOf = [ target ];
-    wantedBy = [ target ];
-  };
+  systemd.sockets =
+    lib.genAttrs
+      [
+        "immich-machine-learning-proxy"
+        "inkling-server-proxy"
+      ]
+      (_: {
+        partOf = [ target ];
+        wantedBy = [ target ];
+      });
 
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {
