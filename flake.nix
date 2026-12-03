@@ -43,6 +43,11 @@
       flake = false;
     };
 
+    lumine2 = {
+      url = "github:LumineResearch/Lumine2";
+      flake = false;
+    };
+
     browser-control-mcp = {
       url = "github:eyalzh/browser-control-mcp";
       flake = false;

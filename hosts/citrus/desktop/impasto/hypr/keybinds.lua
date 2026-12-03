@@ -128,3 +128,4 @@ rebind("ALT + Sys_Req", hl.dsp.global("quickshell:captureWindow"), { description
 rebind("SUPER + SHIFT + S", hl.dsp.global("quickshell:captureRegion"), { description = "Shell · Capture a region, from S" })
 
 rebind("SUPER + CTRL + R", hl.dsp.exec_cmd("while qs kill >/dev/null 2>&1; do :; done; qs -d"), { description = "Utilities · Restart the shell" })
+rebind("CTRL + F12", hl.dsp.exec_cmd('touch "$XDG_RUNTIME_DIR/lumine2-stop"'), { description = "Utilities · Stop the Lumine 2 game agent" })

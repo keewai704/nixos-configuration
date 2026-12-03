@@ -12,6 +12,7 @@
     ./fcitx5-theme.nix
     ./heroic.nix
     ./impasto
+    ./lumine2
     ./mangohud.nix
     ./modrinth.nix
     ./pi-theme.nix

@@ -566,6 +566,22 @@
         "url": "https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip"
       }
     },
+    "lumine2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796267865,
+        "narHash": "sha256-AVquTPt8FGZIev5112siKydtJPQ/x/vHd+eu+7LRVgU=",
+        "owner": "LumineResearch",
+        "repo": "Lumine2",
+        "rev": "149cc3eef35ed3289e6f9b0322eeb4cd749dea47",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LumineResearch",
+        "repo": "Lumine2",
+        "type": "github"
+      }
+    },
     "mamba-ssm": {
       "flake": false,
       "locked": {
@@ -1216,6 +1232,7 @@
         "impasto": "impasto",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
+        "lumine2": "lumine2",
         "mamba-ssm": "mamba-ssm",
         "mcp-python-sdk-v1": "mcp-python-sdk-v1",
         "millennium": "millennium",
