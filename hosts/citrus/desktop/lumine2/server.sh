@@ -25,4 +25,10 @@ export PORT=${LUMINE2_PORT}
 export MAX_LEN=${MAX_LEN:-32768}
 systemctl stop gpu-workloads.target
 trap 'gamemoded -s | grep -q " active" || systemctl start --no-block gpu-workloads.target' EXIT
-bash start.sh --idle-reset-secs 3600 "$@"
+cache=$PWD/.install-cache
+export XDG_CACHE_HOME=$cache/xdg HF_HOME=$cache/huggingface TORCH_EXTENSIONS_DIR=$cache/torch-extensions
+export TRITON_CACHE_DIR=$cache/triton CUDA_CACHE_PATH=$cache/cuda TMPDIR=$cache/tmp
+mkdir -p "$TMPDIR"
+export PATH=$CUDA_HOME/bin:$PATH
+export PYTHONPATH=$PWD:$LUMINE2_ENGINE_SRC
+.venv/bin/python -m lumine2_tier --host "$SERVER_HOST" --port "$PORT" --idle-reset-secs 3600 "$@"

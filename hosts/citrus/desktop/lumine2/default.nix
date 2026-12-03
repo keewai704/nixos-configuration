@@ -35,6 +35,7 @@ let
       export LUMINE2_HOME=''${LUMINE2_HOME:-${home}}
       export LUMINE2_PORT=${port}
       export LUMINE2_SERVER_SRC=${inputs.lumine2}/server
+      export LUMINE2_ENGINE_SRC=${./engine}
       export CUDA_HOME=${cuda.cudatoolkit}
       export LD_LIBRARY_PATH=/run/opengl-driver/lib
       export TRITON_LIBCUDA_PATH=/run/opengl-driver/lib
