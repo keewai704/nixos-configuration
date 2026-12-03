@@ -96,7 +96,7 @@ in
           "4096"
         ];
         ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --output /dev/null --retry 590 --retry-all-errors --retry-delay 1 --retry-max-time 590 http://${backendAddress}/health";
-        ExecStopPost = resumeGpuServices;
+        ExecStopPost = "+${resumeGpuServices}";
         TimeoutStartSec = "infinity";
         DynamicUser = true;
         CacheDirectory = "inkling-server";
