@@ -9,6 +9,7 @@ import torch
 import torch.nn.functional as F
 import triton
 import triton.language as tl
+from lumine2_tier import layers
 from sash import engine
 
 EMBED_KEY = "model.language_model.embed_tokens.weight"
@@ -106,10 +107,17 @@ class StreamedBlocks(list):
         main.wait_stream(self.side)
 
 
+NVFP4 = os.environ.get("LUMINE2_TIER_NVFP4", "mlp")
+REPLACED = layers.replaced_keys(NVFP4 == "all")
+
+
 def _load_file(path, device="cpu"):
     tensors = engine.safetensors_load_file(path, device=device)
     if EMBED_KEY in tensors:
         tensors[EMBED_KEY] = HostTable(tensors[EMBED_KEY])
+    if NVFP4 != "off":
+        for key in [key for key in tensors if REPLACED(key)]:
+            tensors[key] = tensors[key][:1].clone()
     return tensors
 
 
@@ -122,6 +130,9 @@ def _load_weights(path, *args, **kwargs):
             weights.embed.rows.numel() * weights.embed.rows.element_size(),
         )
     ]
+    if NVFP4 != "off":
+        size = layers.install(weights, path, NVFP4 == "all")
+        placement.append((f"nvfp4 ({NVFP4})", "GPU memory", size))
     if (
         weights.vit is not None
         and os.environ.get("LUMINE2_TIER_VIT", "stream") == "stream"
