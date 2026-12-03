@@ -182,11 +182,11 @@
     "cc-safety-net": {
       "flake": false,
       "locked": {
-        "lastModified": 1796114643,
-        "narHash": "sha256-uJ2bJ3XR47bRBTI8LoOZopDF4xAJmgijzYpcEaq3NTw=",
+        "lastModified": 1796295513,
+        "narHash": "sha256-3i0olEPkHNk/jWvIiV5OJHwQOSaknDyO2nGHJTqHHp0=",
         "ref": "main",
-        "rev": "dca2a22eac5a3a5f7418f50504f207aaaabb2b26",
-        "revCount": 2104,
+        "rev": "267e8d083eccd0512da3652c6b632bb20b33d2fd",
+        "revCount": 2110,
         "type": "git",
         "url": "https://github.com/kenryu42/cc-safety-net"
       },
@@ -867,11 +867,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796222259,
-        "narHash": "sha256-RSruHcAbQRgHemTtvEZA18XRn2sk4aFa7SwTJaT0C/c=",
+        "lastModified": 1796289943,
+        "narHash": "sha256-T490QkgYd3gpWkrfGoVSA0aX7Z7f22gGEDiuqCmuDq0=",
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "c456a529bb2c3af6540257dbb1e56228dd5bdaeb",
+        "rev": "d88f87339ebb0e4312c2c9bed72a267ded465b80",
         "type": "github"
       },
       "original": {
@@ -1110,11 +1110,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1796190859,
-        "narHash": "sha256-qNDhAlBkTPdJabJeLrV5t5Zvf2xoUyKCNG2ppeI3cus=",
+        "lastModified": 1796293306,
+        "narHash": "sha256-7QDGKQmy6UkqNeCoO3z/yeyf29Amo+h0sq+2Q/uDE/8=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "250e08c344ea01fed637c72e4ad5e5e1f7bfa591",
+        "rev": "f88231e7dbc27c22d3ef4187733de21863171404",
         "type": "github"
       },
       "original": {
