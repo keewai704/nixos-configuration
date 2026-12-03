@@ -1355,11 +1355,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1796263434,
-        "narHash": "sha256-xlKpx52KqsORyz6x8WVOiB6BIFDugprKciFK4lvfJCU=",
+        "lastModified": 1796286963,
+        "narHash": "sha256-rU5wKJmcX24kMx4vAspCJLixWJ2Crj54Z5F0i/4ks6c=",
         "ref": "master",
-        "rev": "9d27744c32164a00f31ee497bcc3a3d260bfa818",
-        "revCount": 604,
+        "rev": "8ffadfec40d8144a4660d85af2782120a3dba233",
+        "revCount": 605,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
