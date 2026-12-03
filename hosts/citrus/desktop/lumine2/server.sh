@@ -22,7 +22,6 @@ fi
 export MODEL_PATH=$model
 export SERVER_HOST=127.0.0.1
 export PORT=${LUMINE2_PORT}
-export MAX_LEN=${MAX_LEN:-32768}
 systemctl stop gpu-workloads.target
 trap 'gamemoded -s | grep -q " active" || systemctl start --no-block gpu-workloads.target' EXIT
 cache=$PWD/.install-cache
