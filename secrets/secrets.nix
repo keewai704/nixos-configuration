@@ -15,4 +15,8 @@ in
     orange
     citrus
   ];
+  "juice-api-key.age".publicKeys = [
+    orange
+    citrus
+  ];
 }

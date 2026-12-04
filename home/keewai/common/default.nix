@@ -2,6 +2,7 @@
   imports = [
     ./coding-agents
     ./git.nix
+    ./juice.nix
     ./magicpath.nix
     ./nix
     ./packages.nix

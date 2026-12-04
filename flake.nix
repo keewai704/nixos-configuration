@@ -195,6 +195,11 @@
       flake = false;
     };
 
+    juice-plugin = {
+      url = "file+https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip";
+      flake = false;
+    };
+
     claude-code-japanese-guard = {
       url = "git+https://github.com/minorun365/claude-code-japanese-guard?ref=main";
       flake = false;

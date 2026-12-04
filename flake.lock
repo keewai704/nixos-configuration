@@ -537,6 +537,18 @@
         "type": "sourcehut"
       }
     },
+    "juice-plugin": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-GvrUMVYerUn6BrqdmQhnwMKmbjkGXMFRVdvDSyTzEIw=",
+        "type": "file",
+        "url": "https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip"
+      }
+    },
     "konomitv": {
       "flake": false,
       "locked": {
@@ -1264,6 +1276,7 @@
         "home-manager": "home-manager_2",
         "imozuru": "imozuru",
         "impasto": "impasto",
+        "juice-plugin": "juice-plugin",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
         "llama-cpp": "llama-cpp",

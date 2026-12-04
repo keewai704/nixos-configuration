@@ -13,4 +13,10 @@
     mode = "0400";
     owner = "keewai";
   };
+
+  age.secrets.juice-api-key = {
+    file = ../../secrets/juice-api-key.age;
+    mode = "0400";
+    owner = "keewai";
+  };
 }
