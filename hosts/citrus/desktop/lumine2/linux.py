@@ -286,12 +286,13 @@ def main(argv=None):
     os.chdir(home)
     open_devices()
 
-    from lumine2_client import cli
+    from lumine2_client import cli, textlog
     from lumine2_client.env import game_env
     from lumine2_client.run import run_loop
 
     game_env.GeneralGameEnv = _environment()
     cli.StopController = _stop_controller()
+    textlog.install()
     try:
         cli.run_evaluation(run_loop, argv)
     finally:

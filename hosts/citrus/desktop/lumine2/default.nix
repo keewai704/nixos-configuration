@@ -52,6 +52,7 @@ let
 
     postPatch = ''
       cp ${./linux.py} lumine2_client/linux.py
+      cp ${./textlog.py} lumine2_client/textlog.py
       substituteInPlace pyproject.toml \
         --replace-fail 'lumine2_client.run:main' 'lumine2_client.linux:main'
     '';
