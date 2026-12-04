@@ -212,7 +212,11 @@ in
         lumine2-start = oneshot "Start Lumine 2" "${systemctl} --user start ${target}";
         lumine2-stop = oneshot "Stop Lumine 2" "${systemctl} --user stop ${target}";
         lumine2-summary = oneshot "Summarize Lumine 2 play" "${lib.getExe summarize} 30min";
-        lumine2-prune = oneshot "Delete Lumine 2 execution logs older than a day" (lib.getExe prune);
+        lumine2-prune =
+          lib.recursiveUpdate (oneshot "Delete Lumine 2 execution logs older than a day" (lib.getExe prune))
+            {
+              Service.Environment = [ "LUMINE2_HOME=${home}" ];
+            };
       };
 
       timers = {
