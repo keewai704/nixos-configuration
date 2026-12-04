@@ -46,7 +46,7 @@
     "amatsukaze-artifacts": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-yZO3iWQBCRJzGyTpF+wBeMITAdKqsC0b4URiB0Da45E=",
+        "narHash": "sha256-NSLeN8zhUcmgbs9m55w+3aIxFf7Mk5ty8EbeVAhr2Wk=",
         "type": "file",
         "url": "https://api.github.com/repos/rigaya/Amatsukaze/actions/artifacts?per_page=100"
       },
@@ -1404,11 +1404,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1796403209,
-        "narHash": "sha256-Cgn5JtGSQ05JXp2fSzdEL33gLwRKxliS+YoWwntAbx4=",
+        "lastModified": 1796426582,
+        "narHash": "sha256-vAqKFc/POu+w/xjdRQ9ENDDb/4r7L7XYWgi6uK7Y8+g=",
         "ref": "master",
-        "rev": "c0f31fdbb3b5b26cc41e8d45b7cd4866bd59dab7",
-        "revCount": 610,
+        "rev": "9cc3ce107862959e9bcee5d9e6693241ae66417d",
+        "revCount": 611,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
