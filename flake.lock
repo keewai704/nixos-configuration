@@ -599,6 +599,23 @@
         "type": "github"
       }
     },
+    "magicpath-agent-plugin": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1788223380,
+        "narHash": "sha256-zatrIs+VrYH4Aq3gzxxlYy8t+1G9KcfF9Xzkac48gl8=",
+        "ref": "main",
+        "rev": "3afaaa53607788185648432969e4731c4eed880c",
+        "revCount": 7,
+        "type": "git",
+        "url": "https://github.com/MagicPathAI/magicpath-agent-plugin"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/MagicPathAI/magicpath-agent-plugin"
+      }
+    },
     "mamba-ssm": {
       "flake": false,
       "locked": {
@@ -1251,6 +1268,7 @@
         "konomitv-thirdparty": "konomitv-thirdparty",
         "llama-cpp": "llama-cpp",
         "lumine2": "lumine2",
+        "magicpath-agent-plugin": "magicpath-agent-plugin",
         "mamba-ssm": "mamba-ssm",
         "mcp-python-sdk-v1": "mcp-python-sdk-v1",
         "millennium": "millennium",

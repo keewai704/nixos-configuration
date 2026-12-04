@@ -2,6 +2,7 @@
   imports = [
     ./coding-agents
     ./git.nix
+    ./magicpath.nix
     ./nix
     ./packages.nix
     ./searxng.nix

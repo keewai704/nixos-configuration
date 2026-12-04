@@ -190,6 +190,11 @@
       flake = false;
     };
 
+    magicpath-agent-plugin = {
+      url = "git+https://github.com/MagicPathAI/magicpath-agent-plugin?ref=main";
+      flake = false;
+    };
+
     claude-code-japanese-guard = {
       url = "git+https://github.com/minorun365/claude-code-japanese-guard?ref=main";
       flake = false;
