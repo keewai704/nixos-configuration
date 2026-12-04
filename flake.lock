@@ -46,7 +46,7 @@
     "amatsukaze-artifacts": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-qeH0OHIsHfUnSg2jMQ8Ofkc1F0emULzkKuO3FmnhCMs=",
+        "narHash": "sha256-yZO3iWQBCRJzGyTpF+wBeMITAdKqsC0b4URiB0Da45E=",
         "type": "file",
         "url": "https://api.github.com/repos/rigaya/Amatsukaze/actions/artifacts?per_page=100"
       },
@@ -203,11 +203,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796350491,
-        "narHash": "sha256-QPI0gYQ2nfHwLnHi52YsxKhdioaLMA1uHFtBHqKR0gc=",
+        "lastModified": 1796404688,
+        "narHash": "sha256-HzueyTaQ1wWoeB2qxEHc+RpfRRnBQchpFHZpGPBdyrE=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "3acdd6f1541825bc7aa5188231eb92d1e2ec6d11",
+        "rev": "6d43764afc3f20a4791857efaf106da62294173d",
         "type": "github"
       },
       "original": {
@@ -225,11 +225,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796336335,
-        "narHash": "sha256-zWoceTdjxadhIkuAt4zAyxVHC+wDciM4FthrtJkM+iQ=",
+        "lastModified": 1796414499,
+        "narHash": "sha256-FY2vTkyG1L+PPAJKcDoBJHtKRPUSk6D642BSVqLA2X0=",
         "owner": "sadjow",
         "repo": "claude-code-nix",
-        "rev": "df806424cf4cb14af677a04ef84e4779cd4c199d",
+        "rev": "1d5632bc351b8adf13b8f04ca828da77ca5a9011",
         "type": "github"
       },
       "original": {
@@ -452,11 +452,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
         "type": "github"
       },
       "original": {
@@ -569,11 +569,11 @@
     "llama-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1796363671,
-        "narHash": "sha256-eciNOwTlAy/5aRVGewyJwHK14khsYqZ9KQ4ADmvbqk8=",
+        "lastModified": 1796425694,
+        "narHash": "sha256-c8AoeBMC7/i4RPY9ZXGYpA5JPbDgUpkeICupgOHREeM=",
         "owner": "ggml-org",
         "repo": "llama.cpp",
-        "rev": "72a780e6a6b5e64aee96379f67765760003d7948",
+        "rev": "e339c7d31d5c8eeba9d874277289071a4600c6f3",
         "type": "github"
       },
       "original": {
@@ -954,11 +954,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796331959,
-        "narHash": "sha256-4BlyOhUeSAbg4d3ivDeRmniix+i05h/MrEq1a3m3yTI=",
+        "lastModified": 1796410848,
+        "narHash": "sha256-i9Qz3Y0YWvQHTOq1ClnriG1l+2Y9Uy0zm91V4Q7yiMQ=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "b03cf2bd9c77e7600b52a224726bd56e8fe487ed",
+        "rev": "b1caa4d0e3424f5177ae9a82893815afb3630e44",
         "type": "github"
       },
       "original": {
@@ -1127,11 +1127,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1796306017,
-        "narHash": "sha256-fEv5dAv1D4yh47SvycgIAnio8l/GkObbDnyUtDjweCY=",
+        "lastModified": 1796403998,
+        "narHash": "sha256-kg+SX4iepGKZGKSz9ZMGSmCHtcxYX7yg8TL1AZWn4Io=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "f8d38ca949ad5703f96a161984984a30dddab667",
+        "rev": "5f43ab539d813f58a84f8bbbfa98220fe8af4d6c",
         "type": "github"
       },
       "original": {
@@ -1373,11 +1373,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1796356213,
-        "narHash": "sha256-7W3fMltM1N84risuaITxQ52e5RWHpjb8MHIIozd0+kM=",
+        "lastModified": 1796403209,
+        "narHash": "sha256-Cgn5JtGSQ05JXp2fSzdEL33gLwRKxliS+YoWwntAbx4=",
         "ref": "master",
-        "rev": "1142847a64edb3daaa76c369e0d9013ffbcaecb4",
-        "revCount": 608,
+        "rev": "c0f31fdbb3b5b26cc41e8d45b7cd4866bd59dab7",
+        "revCount": 610,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
