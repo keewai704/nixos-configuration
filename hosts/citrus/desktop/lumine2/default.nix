@@ -95,6 +95,15 @@ let
     ];
   } (builtins.readFile ./game.py);
 
+  prune = pkgs.writeShellApplication {
+    name = "lumine2-prune";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+    ];
+    text = builtins.readFile ./prune.sh;
+  };
+
   summarize = pkgs.writeShellApplication {
     name = "lumine2-summarize";
     runtimeInputs = [
@@ -202,6 +211,7 @@ in
         lumine2-start = oneshot "Start Lumine 2" "${systemctl} --user start ${target}";
         lumine2-stop = oneshot "Stop Lumine 2" "${systemctl} --user stop ${target}";
         lumine2-summary = oneshot "Summarize Lumine 2 play" "${lib.getExe summarize} 30min";
+        lumine2-prune = oneshot "Delete Lumine 2 execution logs older than a day" (lib.getExe prune);
       };
 
       timers = {
@@ -211,6 +221,7 @@ in
           "${weekdays} 09..16:30"
           "${weekdays} 10..17:00"
         ];
+        lumine2-prune = timer "Prune Lumine 2 execution logs" "hourly";
       };
     };
   };
