@@ -9,7 +9,7 @@ let
   home = "/mnt/data/lumine2";
   port = "8471";
   thinkingSteps = 60;
-  instruction = "Advance the Archon Quest while exploring the map and opening chests";
+  envFile = "${home}/game.env";
   cuda = pkgs.cudaPackages_13_0;
 
   serverScript = pkgs.writeShellApplication {
@@ -55,6 +55,7 @@ let
     postPatch = ''
       cp ${./linux.py} lumine2_client/linux.py
       cp ${./textlog.py} lumine2_client/textlog.py
+      cp ${./dqm4_en.txt} prompts/games/dqm4_en.txt
       substituteInPlace pyproject.toml \
         --replace-fail 'lumine2_client.run:main' 'lumine2_client.linux:main'
     '';
@@ -172,7 +173,7 @@ in
     ];
 
     systemd.user = {
-      targets.lumine2.Unit.Description = "Lumine 2 playing Genshin Impact";
+      targets.lumine2.Unit.Description = "Lumine 2 gameplay";
 
       services = {
         lumine2-server = member {
@@ -185,11 +186,12 @@ in
 
         lumine2-game = member {
           Unit = {
-            Description = "Genshin Impact for Lumine 2";
+            Description = "Game for Lumine 2";
             After = [ "lumine2-server.service" ];
           };
           Service = {
             Type = "oneshot";
+            EnvironmentFile = [ "-${envFile}" ];
             RemainAfterExit = true;
             ExecStart = "${sg} uinput -c '${lib.getExe game} start'";
             ExecStop = "${lib.getExe game} stop";
@@ -205,7 +207,8 @@ in
             Requires = [ "lumine2-game.service" ];
           };
           Service = {
-            ExecStart = "${sg} uinput -c '${lib.getExe client} --game genshin_impact_en --instruction \"${instruction}\"'";
+            EnvironmentFile = [ "-${envFile}" ];
+            ExecStart = "${sg} uinput -c '${lib.getExe client} --game $LUMINE2_GAME'";
             Restart = "on-failure";
             RestartSec = 10;
           };
@@ -222,11 +225,20 @@ in
       };
 
       timers = {
-        lumine2-start = timer "Start Lumine 2 on weekday mornings" "${weekdays} 09:00";
-        lumine2-stop = timer "Stop Lumine 2 on weekday evenings" "${weekdays} 17:00";
+        lumine2-start = timer "Start Lumine 2 every morning and night" [
+          "Mon..Sun 09:00"
+          "Mon..Sun 23:00"
+        ];
+        lumine2-stop = timer "Stop Lumine 2 every afternoon and morning" [
+          "Mon..Sun 17:00"
+          "Mon..Sun 07:00"
+        ];
         lumine2-summary = timer "Summarize Lumine 2 play every 30 minutes" [
-          "${weekdays} 09..16:30"
-          "${weekdays} 10..17:00"
+          "Mon..Sun 09..16:30"
+          "Mon..Sun 10..17:00"
+          "Mon..Sun 23:30"
+          "Mon..Sun 00..06:30"
+          "Mon..Sun 01..07:00"
         ];
         lumine2-prune = timer "Prune Lumine 2 execution logs" "hourly";
       };

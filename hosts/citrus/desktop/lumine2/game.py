@@ -1,15 +1,24 @@
 import json
+import os
 import subprocess
 import sys
 import time
 
 from evdev import UInput, ecodes
 
-GAME_CLASS = "steam_proton"
-SCREEN_ARGS = "-screen-fullscreen 0 -popupwindow -screen-width 1920 -screen-height 1080"
-WINDOW_TIMEOUT = 600
+GAME_CLASS = os.environ.get("LUMINE2_WINDOW_CLASS") or "steam_proton"
+GAME_EXE = os.environ.get("LUMINE2_EXE") or r"GenshinImpact\.exe"
+SCREEN_ARGS = os.environ.get(
+    "LUMINE2_SCREEN_ARGS",
+    "-screen-fullscreen 0 -popupwindow -screen-width 1920 -screen-height 1080",
+)
+LAUNCH_CMD = os.environ.get("LUMINE2_LAUNCH_CMD") or (
+    f"env GENSHIN_SCREEN_ARGS='{SCREEN_ARGS}' anime-game-launcher --run-game"
+)
+# Genshin shows a "click to start" title screen; Steam games usually do not.
+TITLE_CLICK_PERIOD = int(os.environ.get("LUMINE2_TITLE_CLICK_PERIOD") or 240)
 CLICK_INTERVAL = 20
-CLICK_PERIOD = 240
+WINDOW_TIMEOUT = 600
 EXIT_TIMEOUT = 90
 
 
@@ -29,7 +38,7 @@ def game_window():
 def game_running():
     return (
         subprocess.run(
-            ["pgrep", "-f", r"GenshinImpact\.exe"], check=False, capture_output=True
+            ["pgrep", "-f", GAME_EXE], check=False, capture_output=True
         ).returncode
         == 0
     )
@@ -46,7 +55,7 @@ def wait_for_window():
 
 
 def click_through_title(device):
-    deadline = time.monotonic() + CLICK_PERIOD
+    deadline = time.monotonic() + TITLE_CLICK_PERIOD
     while time.monotonic() < deadline:
         time.sleep(CLICK_INTERVAL)
         window = game_window()
@@ -68,13 +77,12 @@ def click_through_title(device):
 
 def start():
     if not game_window():
-        command = (
-            f"env GENSHIN_SCREEN_ARGS='{SCREEN_ARGS}' anime-game-launcher --run-game"
-        )
-        hyprctl("dispatch", f'hl.dsp.exec_cmd("{command}")')
+        hyprctl("dispatch", f'hl.dsp.exec_cmd("{LAUNCH_CMD}")')
         wait_for_window()
+    if TITLE_CLICK_PERIOD <= 0:
+        return
     with UInput(
-        {ecodes.EV_KEY: [ecodes.BTN_LEFT], ecodes.EV_REL: [ecodes.REL_X, ecodes.REL_Y]},
+        {ecodes.EV_KEY: [ecodes.BTN_LEFT], ecodes.EV_REL: [ecodes.EV_REL_X, ecodes.EV_REL_Y]},
         name="lumine2-start",
     ) as device:
         click_through_title(device)
