@@ -170,6 +170,7 @@ in
       client
       game
       server
+      pkgs.gamescope
     ];
 
     systemd.user = {
