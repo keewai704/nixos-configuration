@@ -179,6 +179,8 @@ in
         lumine2-server = member {
           Unit.Description = "Lumine 2 inference server";
           Service = {
+            Restart = "on-failure";
+            RestartSec = 15;
             ExecStart = "${lib.getExe server} --force-thinking-steps ${toString thinkingSteps}";
             TimeoutStopSec = 60;
           };
@@ -205,6 +207,7 @@ in
             Description = "Lumine 2 game client";
             After = [ "lumine2-game.service" ];
             Requires = [ "lumine2-game.service" ];
+            StartLimitIntervalSec = 0;
           };
           Service = {
             EnvironmentFile = [ "-${envFile}" ];
