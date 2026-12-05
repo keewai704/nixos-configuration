@@ -233,8 +233,7 @@ in
           "Mon..Sun 09:00"
           "Mon..Sun 23:00"
         ];
-        lumine2-stop = timer "Stop Lumine 2 every afternoon and morning" [
-          "Mon..Sun 17:00"
+        lumine2-stop = timer "Stop Lumine 2 every morning for maintenance" [
           "Mon..Sun 07:00"
         ];
         lumine2-summary = timer "Summarize Lumine 2 play every 30 minutes" [
