@@ -581,11 +581,11 @@
     "llama-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1796440418,
-        "narHash": "sha256-v8pH2pkhxK5y8HaqtTERF+a0jkjFDG3WUM7t1XZJ9yo=",
+        "lastModified": 1796456720,
+        "narHash": "sha256-7JibPCo92L2y9AlgkGNyusOfjrvnFZ2pbdtEZxVDhPI=",
         "owner": "ggml-org",
         "repo": "llama.cpp",
-        "rev": "a105b192467c08611c1a00aec4f322bb947275ee",
+        "rev": "0a069810e605f3d5486bfea489164dba46647614",
         "type": "github"
       },
       "original": {
@@ -1404,11 +1404,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1796426582,
-        "narHash": "sha256-vAqKFc/POu+w/xjdRQ9ENDDb/4r7L7XYWgi6uK7Y8+g=",
+        "lastModified": 1796449776,
+        "narHash": "sha256-pExxvNq1dVjwv0BHPIN8aj1PaML0/X9vEVsMX/KUREQ=",
         "ref": "master",
-        "rev": "9cc3ce107862959e9bcee5d9e6693241ae66417d",
-        "revCount": 611,
+        "rev": "48be1f613dcd5dddf34e38352164794d55592672",
+        "revCount": 612,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
