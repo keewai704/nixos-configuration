@@ -50,6 +50,7 @@ in
     openFirewall = true;
     settings = {
       capture = "wlr";
+      hevc_mode = "2";
       output_name = "sunshine";
       usb_wired_streaming_enabled = "enabled";
     };
