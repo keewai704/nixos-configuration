@@ -8,6 +8,8 @@
 let
   home = "/mnt/data/lumine2";
   port = "8471";
+  thinkingSteps = 60;
+  instruction = "Advance the Archon Quest while exploring the map and opening chests";
   cuda = pkgs.cudaPackages_13_0;
 
   serverScript = pkgs.writeShellApplication {
@@ -176,7 +178,7 @@ in
         lumine2-server = member {
           Unit.Description = "Lumine 2 inference server";
           Service = {
-            ExecStart = lib.getExe server;
+            ExecStart = "${lib.getExe server} --force-thinking-steps ${toString thinkingSteps}";
             TimeoutStopSec = 60;
           };
         };
@@ -203,7 +205,7 @@ in
             Requires = [ "lumine2-game.service" ];
           };
           Service = {
-            ExecStart = "${sg} uinput -c '${lib.getExe client} --game genshin_impact_en'";
+            ExecStart = "${sg} uinput -c '${lib.getExe client} --game genshin_impact_en --instruction \"${instruction}\"'";
             Restart = "on-failure";
             RestartSec = 10;
           };
