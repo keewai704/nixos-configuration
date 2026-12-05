@@ -56,6 +56,7 @@ KEYS = {
 BUTTONS = {"left": ecodes.BTN_LEFT, "middle": ecodes.BTN_MIDDLE, "right": ecodes.BTN_RIGHT}
 STOP_FLAG = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "lumine2-stop"
 CAPTURE_INTERVAL = 0.1
+FOCUS_PAUSE_SECONDS = 1800
 ASPECT = 16 / 9
 
 _keyboard = None
@@ -225,6 +226,38 @@ def _environment():
             window = max(windows, key=lambda client: client["size"][0] * client["size"][1])
             self.game_hwnd, self.game_pid = int(window["address"], 16), window["pid"]
             print(f"Attached to {self.process_name} (PID {self.game_pid})", flush=True)
+
+        def _assert_game_focus(self):
+            import win32gui
+
+            self._check_stop()
+            if not self.game_hwnd:
+                return False
+            if not win32gui.IsWindow(self.game_hwnd):
+                raise RuntimeError("The selected game window has closed")
+            if win32gui.GetForegroundWindow() == self.game_hwnd:
+                return False
+            held_keys = self.active_keys.copy()
+            started = time.monotonic()
+            while True:
+                self._execute_no_op_action()
+                print("Game lost focus; input paused until the game is focused again. "
+                      "(Ctrl+F12 stops)", flush=True)
+                if not self._wait_for_game_focus(FOCUS_PAUSE_SECONDS):
+                    raise RuntimeError(
+                        f"Game focus was lost for {FOCUS_PAUSE_SECONDS} seconds; aborting input")
+                for key in held_keys:
+                    self._check_stop()
+                    if (not win32gui.IsWindow(self.game_hwnd) or
+                            win32gui.GetForegroundWindow() != self.game_hwnd):
+                        break
+                    self.active_keys.add(key)
+                    self._set_key(key, True)
+                else:
+                    break
+            self._focus_wait_seconds += time.monotonic() - started
+            print("Game focus restored; resuming.", flush=True)
+            return True
 
         def reset(self, seed=None, options=None):
             gym.Env.reset(self, seed=seed)
