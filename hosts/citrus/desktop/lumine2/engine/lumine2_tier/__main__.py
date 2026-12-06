@@ -111,14 +111,13 @@ NVFP4 = os.environ.get("LUMINE2_TIER_NVFP4", "mlp")
 REPLACED = layers.replaced_keys(NVFP4 == "all")
 
 
-def _load_file(path, device="cpu"):
-    tensors = engine.safetensors_load_file(path, device=device)
-    if EMBED_KEY in tensors:
-        tensors[EMBED_KEY] = HostTable(tensors[EMBED_KEY])
-    if NVFP4 != "off":
-        for key in [key for key in tensors if REPLACED(key)]:
-            tensors[key] = tensors[key][:1].clone()
-    return tensors
+def _tiered_ckpt_getitem(self, key):
+    tensor = _original_ckpt_getitem(self, key)
+    if key == EMBED_KEY:
+        return HostTable(tensor)
+    if NVFP4 != "off" and REPLACED(key):
+        return tensor[:1].clone()
+    return tensor
 
 
 def _load_weights(path, *args, **kwargs):
@@ -154,6 +153,7 @@ def _load_weights(path, *args, **kwargs):
 
 
 _original_load_weights = engine.load_weights
+_original_ckpt_getitem = engine._Checkpoint.__getitem__
 
 
 def install():
@@ -165,8 +165,7 @@ def install():
         from lumine2_tier import vit
 
         vit.install()
-    engine.safetensors_load_file = engine.load_file
-    engine.load_file = _load_file
+    engine._Checkpoint.__getitem__ = _tiered_ckpt_getitem
     engine.load_weights = _load_weights
     F.embedding = _tiered_embedding
 
