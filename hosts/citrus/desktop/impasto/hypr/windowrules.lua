@@ -13,3 +13,14 @@ hl.window_rule({
     size              = {960, 540},
     move              = {"monitor_w-984", "monitor_h-564"},
 })
+
+hl.window_rule({
+    name  = "dqm4-wine-desktop",
+    match = {
+        class = "^(steam_app_3681610)$",
+    },
+
+    float = true,
+    size  = {1920, 1080},
+    move  = {1600, 540},
+})
