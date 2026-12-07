@@ -15,8 +15,8 @@ let
     ;
 
   allowlist = mkClientAllowlist "$qwen4_server_allowed" gpuApiClients;
-  cacheDirectory = "/var/cache/qwen4-server";
-  modelDirectory = "${cacheDirectory}/models";
+  stateDirectory = "/var/lib/qwen4-server";
+  modelDirectory = "${stateDirectory}/models";
   backendAddress = "127.0.0.1:${toString qwen4BackendPort}";
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   gpuServices = [
@@ -53,6 +53,14 @@ let
   '';
 in
 {
+  users.groups.qwen4 = { };
+
+  users.users.qwen4 = {
+    description = "Qwen4 35B A3B server";
+    group = "qwen4";
+    isSystemUser = true;
+  };
+
   systemd.services = {
     qwen4-server = {
       description = "Qwen4 35B A3B server";
@@ -60,7 +68,7 @@ in
       wants = [ "network-online.target" ];
       conflicts = gpuServices;
       unitConfig.StopWhenUnneeded = true;
-      environment.HOME = cacheDirectory;
+      environment.HOME = stateDirectory;
       serviceConfig = {
         ExecStartPre = lib.getExe fetchModels;
         ExecStart = lib.escapeShellArgs [
@@ -122,8 +130,9 @@ in
         ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --output /dev/null --retry 590 --retry-all-errors --retry-delay 1 --retry-max-time 590 http://${backendAddress}/health";
         ExecStopPost = "+${resumeGpuServices}";
         TimeoutStartSec = "infinity";
-        DynamicUser = true;
-        CacheDirectory = "qwen4-server";
+        User = "qwen4";
+        Group = "qwen4";
+        StateDirectory = "qwen4-server";
         LimitMEMLOCK = "infinity";
         Restart = "on-failure";
         RestartSec = "5s";

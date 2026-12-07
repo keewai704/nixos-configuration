@@ -248,7 +248,7 @@ OpenAI 互換のチャット API を `https://citrus.tail1e65cd.ts.net/qwen4/v1`
 Qwen4 35B A3B の GSQ-RCO IQ3_XXS 量子化（3.25 bit、15.5 GB）を、flake 入力の llama.cpp master で最大 1M トークンの文脈（KV キャッシュは q4_0）で動かします。文脈長は起動時の空き VRAM に合わせて llama.cpp の `--fit` が決め、最低 256k を確保できなければ起動しません。
 ルーティングされる専門家の 40 層はすべて CPU 側のメモリに置き、VRAM はほぼ KV キャッシュに回します。
 20B パラメーターの n-gram 埋め込み表（BF16 で 41 GB）とトークン埋め込みは VRAM に載らず、表はディスクから必要分行だけ読みます。
-モデルは初回起動時に Hugging Face から取得します（あわせて約 57 GB）。
+モデルは初回起動時に Hugging Face から `/var/lib/qwen4-server/models` へ取得します（あわせて約 57 GB）。
 最初の要求で起動し、15 分使わなければ止まります。動いている間は VRAM を空けるため PLaMo、STT、Immich の機械学習を止め、止まると PLaMo と STT を起動し直します。
 
 orange の Immich の機械学習は citrus の GPU で実行します。
