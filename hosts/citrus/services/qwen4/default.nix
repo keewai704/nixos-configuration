@@ -9,15 +9,15 @@
 let
   inherit (import ../../settings.nix)
     gpuApiClients
-    inklingBackendPort
-    inklingPort
+    qwen4BackendPort
+    qwen4Port
     tailnetHostname
     ;
 
-  allowlist = mkClientAllowlist "$inkling_server_allowed" gpuApiClients;
-  cacheDirectory = "/var/cache/inkling-server";
+  allowlist = mkClientAllowlist "$qwen4_server_allowed" gpuApiClients;
+  cacheDirectory = "/var/cache/qwen4-server";
   modelDirectory = "${cacheDirectory}/models";
-  backendAddress = "127.0.0.1:${toString inklingBackendPort}";
+  backendAddress = "127.0.0.1:${toString qwen4BackendPort}";
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   gpuServices = [
     "plamo-server.service"
@@ -27,23 +27,26 @@ let
 
   llamaCpp = import ./llama-cpp.nix { inherit cudaPkgs inputs lib; };
 
-  model = "Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-IQ3_XXS.gguf";
-  projector = "mmproj-Inkling-2-Mini-Q8_0.gguf";
+  model = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
+  ngramTable = "ngram/Qwen4-35B-A3B-ngram-BF16.gguf";
+  projector = "mmproj-Qwen4-35B-A3B-BF16.gguf";
 
   fetchModels = pkgs.writeShellApplication {
-    name = "inkling-fetch-models";
+    name = "qwen4-fetch-models";
     runtimeInputs = [ pkgs.python3Packages.huggingface-hub ];
     text = ''
       mkdir -p ${modelDirectory}
       cd ${modelDirectory}
       [[ -f ${model} ]] ||
-        hf download Abiray/Inkling-2-Mini-Unbound-Uncensored-v3.1-GSQ-RCO-GGUF ${model} --local-dir .
+        hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF ${model} --local-dir .
+      [[ -f ${ngramTable} ]] ||
+        hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF ${ngramTable} --local-dir .
       [[ -f ${projector} ]] ||
-        hf download nokeepai/Inkling-2-Mini-Unbound-GGUF ${projector} --local-dir .
+        hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF ${projector} --local-dir .
     '';
   };
 
-  resumeGpuServices = pkgs.writeShellScript "inkling-resume-gpu-services" ''
+  resumeGpuServices = pkgs.writeShellScript "qwen4-resume-gpu-services" ''
     ${systemctl} is-active --quiet gpu-workloads.target &&
       ${systemctl} start --no-block plamo-server.service stt-server.service
     exit 0
@@ -51,8 +54,8 @@ let
 in
 {
   systemd.services = {
-    inkling-server = {
-      description = "Inkling 2 Mini Unbound server";
+    qwen4-server = {
+      description = "Qwen4 35B A3B server";
       after = [ "network-online.target" ] ++ gpuServices;
       wants = [ "network-online.target" ];
       conflicts = gpuServices;
@@ -65,51 +68,72 @@ in
           "--host"
           "127.0.0.1"
           "--port"
-          (toString inklingBackendPort)
+          (toString qwen4BackendPort)
           "--model"
           "${modelDirectory}/${model}"
+          "--ple"
+          "${modelDirectory}/${ngramTable}"
           "--mmproj"
           "${modelDirectory}/${projector}"
+          "--no-mmproj-offload"
           "--alias"
-          "inkling-2-mini-unbound"
-          "--ctx-size"
-          "262144"
+          "qwen4-35b-a3b"
           "--flash-attn"
           "on"
           "--fit"
           "on"
+          "--fit-ctx"
+          "262144"
           "--no-op-offload"
+          "--cache-ram"
+          "0"
+          "--load-mode"
+          "mmap"
+          "--lazy-mode"
+          "on"
+          "--n-gpu-layers"
+          "99"
+          "--n-cpu-moe"
+          "40"
           "--cache-type-k"
           "q4_0"
           "--cache-type-v"
           "q4_0"
+          "--batch-size"
+          "2048"
+          "--ubatch-size"
+          "64"
           "--threads"
           "8"
           "--parallel"
           "1"
           "--jinja"
           "--temp"
-          "0.6"
-          "--top-p"
           "1.0"
-          "--reasoning-budget"
-          "4096"
+          "--top-p"
+          "0.95"
+          "--top-k"
+          "20"
+          "--min-p"
+          "0.0"
+          "--reasoning-effort"
+          "high"
         ];
         ExecStartPost = "${lib.getExe pkgs.curl} --silent --fail --output /dev/null --retry 590 --retry-all-errors --retry-delay 1 --retry-max-time 590 http://${backendAddress}/health";
         ExecStopPost = "+${resumeGpuServices}";
         TimeoutStartSec = "infinity";
         DynamicUser = true;
-        CacheDirectory = "inkling-server";
+        CacheDirectory = "qwen4-server";
         LimitMEMLOCK = "infinity";
         Restart = "on-failure";
         RestartSec = "5s";
       };
     };
 
-    inkling-server-proxy = {
-      description = "Start Inkling 2 Mini Unbound on demand";
-      requires = [ "inkling-server.service" ];
-      after = [ "inkling-server.service" ];
+    qwen4-server-proxy = {
+      description = "Start Qwen4 35B A3B on demand";
+      requires = [ "qwen4-server.service" ];
+      after = [ "qwen4-server.service" ];
       serviceConfig = {
         ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd --exit-idle-time=15min ${backendAddress}";
         DynamicUser = true;
@@ -117,14 +141,13 @@ in
     };
   };
 
-  systemd.sockets.inkling-server-proxy.socketConfig.ListenStream =
-    "127.0.0.1:${toString inklingPort}";
+  systemd.sockets.qwen4-server-proxy.socketConfig.ListenStream = "127.0.0.1:${toString qwen4Port}";
 
   services.nginx = {
     appendHttpConfig = allowlist.map;
 
-    virtualHosts.${tailnetHostname}.locations."^~ /inkling/" = {
-      proxyPass = "http://127.0.0.1:${toString inklingPort}/";
+    virtualHosts.${tailnetHostname}.locations."^~ /qwen4/" = {
+      proxyPass = "http://127.0.0.1:${toString qwen4Port}/";
       extraConfig = allowlist.deny + ''
         proxy_buffering off;
         proxy_read_timeout 3600s;

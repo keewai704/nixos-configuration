@@ -5,7 +5,7 @@ in
   imports = [
     ./gpu-workloads.nix
     ./immich-machine-learning.nix
-    ./inkling
+    ./qwen4
     ./plamo-server.nix
     ./stt-server
     (import ../../../modules/tailnet-web/t3code.nix settings)

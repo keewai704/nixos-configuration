@@ -24,8 +24,8 @@ in
         [
           "immich-machine-learning"
           "immich-machine-learning-proxy"
-          "inkling-server"
-          "inkling-server-proxy"
+          "qwen4-server"
+          "qwen4-server-proxy"
         ]
         (_: {
           partOf = [ target ];
@@ -35,7 +35,7 @@ in
     lib.genAttrs
       [
         "immich-machine-learning-proxy"
-        "inkling-server-proxy"
+        "qwen4-server-proxy"
       ]
       (_: {
         partOf = [ target ];
