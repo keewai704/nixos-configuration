@@ -50,20 +50,24 @@ for icon in data.get("icons", []):
     icon["src"] = "/t3/" + icon["src"].lstrip("/")
 manifest.write_text(json.dumps(data))
 
-thread_link_before = "return hostedAppUrl === void 0 ? formatThreadLink(ref, title) : hostedThreadLink(ref, hostedAppUrl);"
-thread_link_after = (
-    thread_link_before
-    if web_origin is None
-    else thread_link_before.replace(
-        "hostedThreadLink(ref, hostedAppUrl)",
-        f"{json.dumps(web_origin + '/t3')} + new URL(hostedThreadLink(ref, {json.dumps(web_origin)})).pathname",
-    )
+thread_link = re.compile(
+    r"(?P<prefix>threadLinkFor=\([\w$]+,[\w$]+,[\w$]+\)=>\{let (?P<base>[\w$]+)=[\w$]+\.client\?"
+    r"\.hostedAppUrl,[\w$]+=\{environmentId:[\w$]+\.environmentId,threadId:[\w$]+\};"
+    r"return (?P=base)===void 0\?[\w$]+\([\w$]+,[\w$]+\):)"
+    r"(?P<hosted>[\w$]+)\((?P<ref>[\w$]+),(?P=base)\)"
 )
 thread_link_replacements = 0
 for path in (root / "apps/server/dist").glob("*.mjs"):
     source = path.read_text()
-    count = source.count(thread_link_before)
-    if count:
-        path.write_text(source.replace(thread_link_before, thread_link_after))
+    if not thread_link.search(source):
+        continue
+    if web_origin is not None:
+        source, count = thread_link.subn(
+            lambda match: match["prefix"]
+            + f"{json.dumps(web_origin + '/t3')}+new URL("
+            + f"{match['hosted']}({match['ref']},{json.dumps(web_origin)})).pathname",
+            source,
+        )
         thread_link_replacements += count
-assert thread_link_replacements == 1, thread_link_replacements
+    path.write_text(source)
+assert web_origin is None or thread_link_replacements == 1, thread_link_replacements
