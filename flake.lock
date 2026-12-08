@@ -182,11 +182,11 @@
     "cc-safety-net": {
       "flake": false,
       "locked": {
-        "lastModified": 1796295513,
-        "narHash": "sha256-3i0olEPkHNk/jWvIiV5OJHwQOSaknDyO2nGHJTqHHp0=",
+        "lastModified": 1796726023,
+        "narHash": "sha256-MgDoAy0BqGnm2BCbTtJSx/U4M0fvNaXVkJblNn7VHK8=",
         "ref": "main",
-        "rev": "267e8d083eccd0512da3652c6b632bb20b33d2fd",
-        "revCount": 2110,
+        "rev": "d5bd1522190d2700da4192eae7456ff3d539d9a2",
+        "revCount": 2122,
         "type": "git",
         "url": "https://github.com/kenryu42/cc-safety-net"
       },
@@ -203,11 +203,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796563011,
-        "narHash": "sha256-E2sry2tQ36NKNJRw9ggH866TuDv3V/ueMsF51C4Tf98=",
+        "lastModified": 1796695947,
+        "narHash": "sha256-KrhruQyfm7n1REZcPpTv/f/SplDM5ZaUk1oLeFFeLJU=",
         "owner": "chaotic-cx",
         "repo": "nyx",
-        "rev": "02a2808eaaf3c2c57bd9735a37edab17d1e001cd",
+        "rev": "00887b2ff91b8ee225944118255c046038700215",
         "type": "github"
       },
       "original": {
@@ -432,11 +432,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531898,
-        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "lastModified": 1796619730,
+        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
         "type": "github"
       },
       "original": {
@@ -452,11 +452,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796619730,
-        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
+        "lastModified": 1796710576,
+        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
+        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
         "type": "github"
       },
       "original": {
@@ -581,11 +581,11 @@
     "llama-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1796646187,
-        "narHash": "sha256-SBcllMRrcsF00xiY0tMPyRfouZ4bYS0tnLtHDkFwpYk=",
+        "lastModified": 1796728951,
+        "narHash": "sha256-/WJxGaEWEdDvcIazEe1hZwGMORYn7D9EPgAluVE9TlI=",
         "owner": "ggml-org",
         "repo": "llama.cpp",
-        "rev": "aace1f59402c58ada651eb08b736b2edaac597d0",
+        "rev": "5e070c0360bf0e32d2d2c4c8ff4f360f6dd2a566",
         "type": "github"
       },
       "original": {
@@ -598,11 +598,11 @@
     "lumine2": {
       "flake": false,
       "locked": {
-        "lastModified": 1796629732,
-        "narHash": "sha256-03EA9CpiEPoHJn7nLE5bkh2xbclsAMT5HAXOmnnT1ys=",
+        "lastModified": 1796683389,
+        "narHash": "sha256-YsbOu70MZtM2X1kzcBy2lPdq2gRh+s8pTG0dTSsk8BM=",
         "owner": "LumineResearch",
         "repo": "Lumine2",
-        "rev": "7132939a518057f395e9ddc58a70b0a3c06b433b",
+        "rev": "9c0ab7ea833663fde46939a7f632b48f2326f7bd",
         "type": "github"
       },
       "original": {
@@ -707,8 +707,8 @@
     "millennium-plugin-achievement-groups": {
       "flake": false,
       "locked": {
-        "lastModified": 1792187143,
-        "narHash": "sha256-jGJKHzAEon+ZO8LmI77NJFUTDwD+8s/CLYAKn6mStls=",
+        "lastModified": 1796672168,
+        "narHash": "sha256-vlJLGziUe4TwFqCIjrrMMv8TxTgZrYCkXo8EZLEx6TM=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=13f2dcc363c8afc41a42ba5df62aef06db1cc600&n=achievement-groups.zip"
       },
@@ -733,7 +733,7 @@
     "millennium-plugin-global-launch-options": {
       "flake": false,
       "locked": {
-        "lastModified": 1789696228,
+        "lastModified": 1796672175,
         "narHash": "sha256-Kx8re2rPd66/mGoP2m/JG7xML+JRoO7T+aLMEFrtdo8=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=ade101371bfd58fb3de4c28d7f60b343325cc19d&n=global_launch_options.zip"
@@ -746,7 +746,7 @@
     "millennium-plugin-hltb": {
       "flake": false,
       "locked": {
-        "lastModified": 1796217365,
+        "lastModified": 1796672188,
         "narHash": "sha256-YsmFX9DBFSNlMmnyBWAdkVPqt/2srmBuRcFBMXR1Rhs=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=f685622bace6c63a70a24265f72fabd32aa497b5&n=hltb-for-millennium.zip"
@@ -759,7 +759,7 @@
     "millennium-plugin-playercount-badge": {
       "flake": false,
       "locked": {
-        "lastModified": 1790295745,
+        "lastModified": 1796672186,
         "narHash": "sha256-exXhQD9+rg6t4KV5OvWC5yJD0UohMLC0B8KKka30PXs=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=a8c27aa008d9a0b6d638ea6a9c6bceab30da78ef&n=playercount-badge.zip"
@@ -772,7 +772,7 @@
     "millennium-plugin-proton-universal-prefix": {
       "flake": false,
       "locked": {
-        "lastModified": 1794002755,
+        "lastModified": 1796672163,
         "narHash": "sha256-4ke9cBKK2stQAFTNiH3JUtcMT3JdqVKnjOgu9G/rzLc=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=fce8d9cb1d31a1bae3715cbdfce4aa20511f92ec&n=proton_universal_prefix.zip"
@@ -785,7 +785,7 @@
     "millennium-plugin-protondb": {
       "flake": false,
       "locked": {
-        "lastModified": 1789696205,
+        "lastModified": 1796672181,
         "narHash": "sha256-eSwHAHFu4hTupTTI8vR4pFgntZNGnz0nT5ETRUG+vfI=",
         "type": "tarball",
         "url": "https://steambrew.app/api/v1/plugins/download/?id=7913678dca9592b28d2f619aeefd47b06ebf36a2&n=protondb.zip"
@@ -983,11 +983,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796638259,
-        "narHash": "sha256-5y8eC909OLQqm4dxr04wtSTnXQG7GY118GuTPYkHomE=",
+        "lastModified": 1796723926,
+        "narHash": "sha256-zVlcbV/9XDVbeGi9VMfnUzEO8vZjcXK4pYg9Nu/jFS0=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "91833688df30fcad62cc0856d04fbbb710614ce7",
+        "rev": "dc920c66f4f81e293927c2bd8ad031664c95d299",
         "type": "github"
       },
       "original": {
@@ -1156,11 +1156,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1796577372,
-        "narHash": "sha256-M/XMKa4Mpq/cDk5BYfB7qkuw6K+om39c5hmKPi9c0AY=",
+        "lastModified": 1796680774,
+        "narHash": "sha256-wKbFLE4kc00DIeLD1MmGT0Cwi+Vq/EJDaCKBaFLpzqY=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "8926451a8555f38c88f5705a65dcc0707dca5fd9",
+        "rev": "4ca7ede108076cf1739f9e2c5d4efbb3329c0051",
         "type": "github"
       },
       "original": {
@@ -1404,11 +1404,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1796646634,
-        "narHash": "sha256-LFLyO6Mcvcl1s2KfJllQvMVXMtHKyvUZt407fW++rvs=",
+        "lastModified": 1796718564,
+        "narHash": "sha256-m5csKZPWb3KfYpc+WAdVf0DCy8YI5INgYd8vZOnnhIA=",
         "ref": "master",
-        "rev": "14dfd14a37a5333276d01e71d40be2b35eea19fc",
-        "revCount": 622,
+        "rev": "d4886a5cdc72ecf84acdb0ef9a010b43992c2a43",
+        "revCount": 625,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
@@ -1544,11 +1544,11 @@
     "yomiyasu": {
       "flake": false,
       "locked": {
-        "lastModified": 1795594822,
-        "narHash": "sha256-fFMFGMrXDIhUTHnzn/wFU3rRw2mFw2diGf2lT9iXxiw=",
+        "lastModified": 1796720118,
+        "narHash": "sha256-4MHI92PN501wqQpDaZ68qMymjU1aP5G25Dz4OfRyDtA=",
         "ref": "main",
-        "rev": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
-        "revCount": 82,
+        "rev": "5477b4b9da5a08efce256abb1bb64174315fe78e",
+        "revCount": 85,
         "type": "git",
         "url": "https://github.com/nanaism/yomiyasu"
       },
@@ -1568,11 +1568,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796646410,
-        "narHash": "sha256-QhWB7NEePvmSVMjOca6+cJ2uPwyeornal205URIovYI=",
+        "lastModified": 1796702469,
+        "narHash": "sha256-5XVtyHKdi5x6iI9y3EofUB8Xehaen1ptBTUDZxH5kQo=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "10dbd3781f1b91e97444e0483947843763ca8e39",
+        "rev": "07fce4ada14b362d95807a6acaaadd70401e5335",
         "type": "github"
       },
       "original": {
