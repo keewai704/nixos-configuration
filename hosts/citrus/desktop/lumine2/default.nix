@@ -64,6 +64,7 @@ let
     dependencies = with pkgs.python3Packages; [
       evdev
       gymnasium
+      jeepney
       numpy
       opencv4
       orjson
