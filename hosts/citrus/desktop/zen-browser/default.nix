@@ -45,6 +45,23 @@ let
 
     subprocess.run(["${pywalfox}", "update"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
   '';
+
+  sine = pkgs.applyPatches {
+    name = "sine-manager";
+    src = pkgs.fetchFromGitHub {
+      inherit ((lib.importJSON "${inputs.zen-browser}/sources.json").addons.sine.manager)
+        owner
+        repo
+        rev
+        hash
+        ;
+    };
+    postPatch = ''
+      substituteInPlace src/core/settings.mjs \
+        --replace-fail 'document.querySelector("#categories").selectItem(sineTab);' 'categories.selectItem?.(sineTab);' \
+        --replace-fail '// Add Sine to the initaliztion object' 'gCategoryModules.set("paneSineMods", {});'
+    '';
+  };
 in
 {
   imports = [
@@ -137,6 +154,9 @@ in
           };
         };
       };
+
+      home.file."${config.programs.zen-browser.profilesPath}/${config.programs.zen-browser.profiles.default.path}/chrome/JS".source =
+        lib.mkForce "${sine}/src";
 
       programs.gh.settings.browser = lib.mkForce "${lib.getExe' pkgs.systemd "systemd-run"} --user --collect --quiet ${lib.getExe config.programs.zen-browser.finalPackage}";
     };
