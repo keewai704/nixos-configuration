@@ -79,7 +79,7 @@
     };
 
     b25-decoder = {
-      url = "git+https://github.com/tsukumijima/Multi2Dec?ref=master";
+      url = "git+https://github.com/hendecarows/Multi2Dec?ref=master";
       flake = false;
     };
 

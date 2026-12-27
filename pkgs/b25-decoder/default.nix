@@ -36,7 +36,7 @@ stdenv.mkDerivation {
 
   meta = {
     description = "PC/SC B-CAS decoder plugin for native Linux EDCB";
-    homepage = "https://github.com/tsukumijima/Multi2Dec";
+    homepage = "https://github.com/hendecarows/Multi2Dec";
     license = lib.licenses.unfree;
     platforms = lib.platforms.linux;
   };

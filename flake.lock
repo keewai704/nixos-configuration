@@ -64,12 +64,12 @@
         "rev": "ccc80cdb59b370057cecf3e1a965027fc2fb549b",
         "revCount": 22,
         "type": "git",
-        "url": "https://github.com/tsukumijima/Multi2Dec"
+        "url": "https://github.com/hendecarows/Multi2Dec"
       },
       "original": {
         "ref": "master",
         "type": "git",
-        "url": "https://github.com/tsukumijima/Multi2Dec"
+        "url": "https://github.com/hendecarows/Multi2Dec"
       }
     },
     "bondriver-linuxmirakc": {
