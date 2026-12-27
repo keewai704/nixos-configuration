@@ -413,19 +413,6 @@
         "type": "github"
       }
     },
-    "hiragino-fonts": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795504369,
-        "narHash": "sha256-+ZLnzBaIRJp0vgTLDxbOwIOBzKtVUS7w6q6Q+OFPsy8=",
-        "path": "/mnt/data/fonts/hiragino",
-        "type": "path"
-      },
-      "original": {
-        "path": "/mnt/data/fonts/hiragino",
-        "type": "path"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -537,18 +524,6 @@
         "owner": "~alexdavid",
         "repo": "jail.nix",
         "type": "sourcehut"
-      }
-    },
-    "juice-plugin": {
-      "flake": false,
-      "locked": {
-        "narHash": "sha256-AMeSI9YC8Lirvz37se6YqzVb7A307KiCfdNOem37Tj0=",
-        "type": "file",
-        "url": "https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip"
-      },
-      "original": {
-        "type": "file",
-        "url": "https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip"
       }
     },
     "konomitv": {
@@ -1306,11 +1281,9 @@
         "codex": "codex",
         "edcb": "edcb",
         "foxmcp": "foxmcp",
-        "hiragino-fonts": "hiragino-fonts",
         "home-manager": "home-manager_2",
         "imozuru": "imozuru",
         "impasto": "impasto",
-        "juice-plugin": "juice-plugin",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
         "llama-cpp": "llama-cpp",

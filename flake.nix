@@ -83,11 +83,6 @@
       flake = false;
     };
 
-    hiragino-fonts = {
-      url = "path:/mnt/data/fonts/hiragino";
-      flake = false;
-    };
-
     tsreplace = {
       url = "git+https://github.com/rigaya/tsreplace?ref=master";
       flake = false;
@@ -192,11 +187,6 @@
 
     magicpath-agent-plugin = {
       url = "git+https://github.com/MagicPathAI/magicpath-agent-plugin?ref=main";
-      flake = false;
-    };
-
-    juice-plugin = {
-      url = "file+https://tryjuice.ai/platform/plugins/juice/juice-plugin.zip";
       flake = false;
     };
 

@@ -3,7 +3,6 @@ let
 in
 {
   imports = [
-    ./apple-fonts.nix
     ./beitong-kp70.nix
     ./boot.nix
     ./bootvine.nix
