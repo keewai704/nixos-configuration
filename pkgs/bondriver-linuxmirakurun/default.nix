@@ -2,8 +2,8 @@
   lib,
   stdenv,
   cmake,
-  cpr,
   curl,
+  libcpr,
   nlohmann_json,
   openssl,
   plog,
@@ -21,8 +21,8 @@ stdenv.mkDerivation {
   '';
   nativeBuildInputs = [ cmake ];
   buildInputs = [
-    cpr
     curl
+    libcpr
     nlohmann_json
     openssl
     plog
