@@ -55,7 +55,7 @@ let
         RecMode = 1;
         ServiceMode = 49;
       };
-      "BonDriver_LinuxMirakc.so" = {
+      "BonDriver_LinuxMirakurun.so" = {
         Count = tunerCount;
         GetEpg = 1;
         EPGCount = tunerCount;
@@ -63,7 +63,7 @@ let
       };
       TVTEST = {
         Num = 1;
-        "0" = "BonDriver_LinuxMirakc.so";
+        "0" = "BonDriver_LinuxMirakurun.so";
       };
       EPG_CAP = {
         Count = 1;
@@ -87,14 +87,18 @@ let
       };
     };
   };
-  bonDriverConfig = ini.generate "BonDriver_LinuxMirakc.so.ini" {
-    GLOBAL = {
-      SERVER_TYPE = "http";
-      SERVER_HOST = "127.0.0.1";
-      SERVER_PORT = mirakcPort;
-      PRIORITY = 100;
-      DECODE_B25 = 0;
-      SERVICE_SPLIT = 0;
+  bonDriverConfig = ini.generate "BonDriver_LinuxMirakurun.ini" {
+    BonDriver_LinuxMirakurun = {
+      ServerAddress = "http://127.0.0.1:${toString mirakcPort}";
+      SessionTimeout = 5000;
+      StreamBufferSize = 20 * 1024 * 1024;
+    };
+    Space.Space = "UHF";
+    "Space.UHF" = {
+      Name = "GR";
+      Type = "GR";
+      B25Decode = 0;
+      Priority = 100;
     };
   };
 in
@@ -141,8 +145,8 @@ in
       script = ''
         install -d -m 0770 /var/lib/edcb/Setting /var/lib/edcb/lib
         find /var/lib/edcb/lib -maxdepth 1 -type l -delete
-        ln -sfn ${pkgs.local.bondriver-linuxmirakc}/lib/BonDriver_LinuxMirakc.so /var/lib/edcb/lib/BonDriver_LinuxMirakc.so
-        ln -sfn ${bonDriverConfig} /var/lib/edcb/lib/BonDriver_LinuxMirakc.so.ini
+        ln -sfn ${pkgs.local.bondriver-linuxmirakurun}/lib/BonDriver_LinuxMirakurun.so /var/lib/edcb/lib/BonDriver_LinuxMirakurun.so
+        ln -sfn ${bonDriverConfig} /var/lib/edcb/lib/BonDriver_LinuxMirakurun.ini
         ln -sfn ${recordingHook} /var/lib/edcb/PostRecEnd.lua
         for plugin in ${pkgs.local.edcb}/lib/edcb/*.so ${pkgs.local.b25-decoder}/lib/edcb/*.so; do
           ln -sfn "$plugin" "/var/lib/edcb/lib/$(basename "$plugin")"
@@ -156,14 +160,14 @@ in
           '') edcbSettings
         )}
         if ! test -s /var/lib/edcb/Setting/ChSet5.txt ||
-          test -z "$(find /var/lib/edcb/Setting -name 'BonDriver_LinuxMirakc*.ChSet4.txt' -size +0c -print -quit)"; then
-          EpgDataCap_Bon -d BonDriver_LinuxMirakc.so -chscan
+          test -z "$(find /var/lib/edcb/Setting -name 'BonDriver_LinuxMirakurun*.ChSet4.txt' -size +0c -print -quit)"; then
+          EpgDataCap_Bon -d BonDriver_LinuxMirakurun.so -chscan
           test -s /var/lib/edcb/Setting/ChSet5.txt
-          test -n "$(find /var/lib/edcb/Setting -name 'BonDriver_LinuxMirakc*.ChSet4.txt' -size +0c -print -quit)"
+          test -n "$(find /var/lib/edcb/Setting -name 'BonDriver_LinuxMirakurun*.ChSet4.txt' -size +0c -print -quit)"
         fi
         ${pkgs.python3}/bin/python ${./configure-channels.py} /var/lib/edcb/Setting ${disabledChannels}
         if ! test -e /var/lib/edcb/.initial-epg-complete; then
-          EpgDataCap_Bon -d BonDriver_LinuxMirakc.so -epgcap
+          EpgDataCap_Bon -d BonDriver_LinuxMirakurun.so -epgcap
           test -n "$(find /var/lib/edcb/Setting/EpgData -name '*_epg.dat' -size +0c -print -quit)"
           touch /var/lib/edcb/.initial-epg-complete
         fi

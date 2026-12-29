@@ -72,23 +72,21 @@
         "url": "https://github.com/hendecarows/Multi2Dec"
       }
     },
-    "bondriver-linuxmirakc": {
+    "bondriver-linuxmirakurun": {
       "flake": false,
       "locked": {
-        "lastModified": 1794638058,
-        "narHash": "sha256-AFRMzD1J2jbnxh2zPLR4OaBkZApMAsq0OYf4kh8Eadc=",
+        "lastModified": 1782822101,
+        "narHash": "sha256-f3/LbyQr8lTX3py/jcWaeUuEGY9k5d9caJzqxTspF0g=",
         "ref": "main",
-        "rev": "8d74b60db5112bf035e5f85f8a182d24f2480c75",
-        "revCount": 16,
-        "submodules": true,
+        "rev": "30f275bd62c3836f5dd0707e8f8f908d5e8a1086",
+        "revCount": 4,
         "type": "git",
-        "url": "https://github.com/matching/BonDriver_LinuxMirakc"
+        "url": "https://github.com/hendecarows/BonDriver_LinuxMirakurun"
       },
       "original": {
         "ref": "main",
-        "submodules": true,
         "type": "git",
-        "url": "https://github.com/matching/BonDriver_LinuxMirakc"
+        "url": "https://github.com/hendecarows/BonDriver_LinuxMirakurun"
       }
     },
     "browser-control-mcp": {
@@ -1271,7 +1269,7 @@
         "agenix": "agenix",
         "amatsukaze-artifacts": "amatsukaze-artifacts",
         "b25-decoder": "b25-decoder",
-        "bondriver-linuxmirakc": "bondriver-linuxmirakc",
+        "bondriver-linuxmirakurun": "bondriver-linuxmirakurun",
         "browser-control-mcp": "browser-control-mcp",
         "cachyos-limine-splash": "cachyos-limine-splash",
         "cc-safety-net": "cc-safety-net",

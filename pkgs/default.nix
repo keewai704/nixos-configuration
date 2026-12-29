@@ -20,8 +20,8 @@ in
       upstream = inputs.mirakc;
       swaggerUi = inputs.mirakc-swagger-ui;
     };
-    bondriver-linuxmirakc = final.callPackage ./bondriver-linuxmirakc {
-      upstream = inputs.bondriver-linuxmirakc;
+    bondriver-linuxmirakurun = final.callPackage ./bondriver-linuxmirakurun {
+      upstream = inputs.bondriver-linuxmirakurun;
     };
     browser-control-mcp = final.callPackage ./browser-control-mcp {
       upstream = inputs.browser-control-mcp;

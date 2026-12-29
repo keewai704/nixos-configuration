@@ -73,8 +73,8 @@
       flake = false;
     };
 
-    bondriver-linuxmirakc = {
-      url = "git+https://github.com/matching/BonDriver_LinuxMirakc?ref=main&submodules=1";
+    bondriver-linuxmirakurun = {
+      url = "git+https://github.com/hendecarows/BonDriver_LinuxMirakurun?ref=main";
       flake = false;
     };
 
