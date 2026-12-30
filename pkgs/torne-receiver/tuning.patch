@@ -1,0 +1,33 @@
+diff --git a/driver/torne_dib.c b/driver/torne_dib.c
+index a48969b..5f9a472 100644
+--- a/driver/torne_dib.c
++++ b/driver/torne_dib.c
+@@ -2905,6 +2905,7 @@ static int tun_captrim_search(struct torne_dib *d)
+ 		} else {
+ 			d->t_step /= 2;
+ 			tun_write_reg(d, 0x18, lo4 | (u16)d->t_captrim);
++			ret = 25;
+ 		}
+ 		d->t_tune_state = TUNER_STEP1;
+ 		break;
+@@ -2945,8 +2946,6 @@ static int tun_captrim_search(struct torne_dib *d)
+ 				d->t_tune_state = TUNER_STEP0;
+ 			else
+ 				d->t_tune_state = TUNER_STEP2;
+-
+-			ret = 25;
+ 		}
+ 		break;
+ 
+@@ -3626,7 +3625,10 @@ static int finish_tune(struct torne_dib *d, int result)
+         msleep_(d, 10);
+     if (d->err)
+         return d->err;
+-    return fullseg_locked(d, read_lock(d)) ? 0 : -EAGAIN;
++    if (fullseg_locked(d, read_lock(d)))
++        return 0;
++    d->t_current_standard = 0;
++    return -EAGAIN;
+ }
+ 
+ int torne_dib_tune(struct torne_dib *d, u32 frequency_hz)

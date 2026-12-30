@@ -10,6 +10,7 @@ stdenv.mkDerivation {
   pname = "torne-receiver";
   version = "0-unstable-${upstream.shortRev}";
   src = upstream;
+  patches = [ ./tuning.patch ];
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [
     libusb1
