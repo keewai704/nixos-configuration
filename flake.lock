@@ -180,11 +180,11 @@
     "cc-safety-net": {
       "flake": false,
       "locked": {
-        "lastModified": 1798545649,
-        "narHash": "sha256-TH608Hn0JehIW/YE7VQ472Pkc9bo2mHQ0G3r3vbTpG8=",
+        "lastModified": 1798592720,
+        "narHash": "sha256-XMtN9A05vCQxNAS0MnV1QyRNUA/Lt1V5VxDxnY7SyS0=",
         "ref": "main",
-        "rev": "3606bdb5b8838fdb7422705070ae2f2f236bac0a",
-        "revCount": 2300,
+        "rev": "00822f3980f3ac0ee23ad2a94e45ec6870fbb64a",
+        "revCount": 2301,
         "type": "git",
         "url": "https://github.com/kenryu42/cc-safety-net"
       },
@@ -439,11 +439,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798514847,
-        "narHash": "sha256-3JEi7V0iguDOFAt252uRymEme2RdtOt9zOkLywt3ktw=",
+        "lastModified": 1798573129,
+        "narHash": "sha256-+akzL40jdH0rJhOE1eeWabsnyaHXvb7yHxktn0v2xb4=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "eb92f53d53ba13dfb5066c8441e845a808005fd5",
+        "rev": "20766afc95ef131102f8711d0f8f3b36afcb716d",
         "type": "github"
       },
       "original": {
@@ -556,11 +556,11 @@
     "llama-cpp": {
       "flake": false,
       "locked": {
-        "lastModified": 1798549770,
-        "narHash": "sha256-9kTYnDqVmLltXL+1hOEGaHmFz0aEw3w6ZO0JP1Wha30=",
+        "lastModified": 1798585141,
+        "narHash": "sha256-IK+w9bLDPD+3lN993/9G0rmLFn5uQ2qPnohYtG6jahI=",
         "owner": "ggml-org",
         "repo": "llama.cpp",
-        "rev": "2342220a621866a309498e003a894d5083ec8909",
+        "rev": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
         "type": "github"
       },
       "original": {
@@ -855,7 +855,7 @@
     "mirakc-swagger-ui": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-q/aHYOEk4MLxctFrm8/zN3+4WcEETB70z3Vc6wV7OHM=",
+        "narHash": "sha256-eRA/iYiHfToCo9wWmUM481CQOt+L9N2TbKMAoJ5CsIs=",
         "type": "file",
         "url": "https://github.com/swagger-api/swagger-ui/archive/refs/heads/master.zip"
       },
@@ -1163,11 +1163,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1798485119,
-        "narHash": "sha256-fz2xy+ECsTHFF+vbvyItuo6V0By0Mgj03qmBboq2KaY=",
+        "lastModified": 1798562311,
+        "narHash": "sha256-q5D0pgrfJWzZTcv2XTUFjJNf2Af8m3Z9UdBC9qddZKo=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "85a13755c94885adedac16ac48b98dd09c17d510",
+        "rev": "7eaf8a97766c2e17d6c18c4001b011f2f6233cb1",
         "type": "github"
       },
       "original": {
@@ -1409,11 +1409,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1798549416,
-        "narHash": "sha256-/47HXNkeSwvFQ14GdkVFCKB8YTuEyYNE5vm2yWkKOsI=",
+        "lastModified": 1798572111,
+        "narHash": "sha256-Aa6HhYD6OHRefs29uMxEEI4bEWuLdtQh2Bwsi+w6Tos=",
         "ref": "master",
-        "rev": "a9dc8eebf43e4619354df34c5dbc50d221023bf2",
-        "revCount": 711,
+        "rev": "f22f281899388e33ca1351777d5d3fcf7f28fc23",
+        "revCount": 712,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
@@ -1573,11 +1573,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798444664,
-        "narHash": "sha256-6A6taTouYtyB6iraxAhXvph37ZFPb1MfM7+GJzTbKDo=",
+        "lastModified": 1798587176,
+        "narHash": "sha256-MqTXQ0rRh9R+JGHTZ9pncm7l1NnYh0gVIaKrpAuguLY=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "9239ea01dc0f5a652df6a1e3119df34112a11c63",
+        "rev": "ab3b9154613f16249f62cd976f18da54107cdad6",
         "type": "github"
       },
       "original": {
