@@ -12,8 +12,12 @@ let
   quickCssWatcher = "quick-css-watcher";
 
   plugins =
-    lib.mapAttrs' (_: source: {
-      inherit ((lib.importJSON "${source}/plugin.json")) name;
+    lib.mapAttrs' (input: source: {
+      name =
+        if lib.pathIsDirectory source then
+          (lib.importJSON "${source}/plugin.json").name
+        else
+          lib.removePrefix "millennium-plugin-" input;
       value = source;
     }) (lib.filterAttrs (name: _: lib.hasPrefix "millennium-plugin-" name) inputs)
     // {
@@ -122,13 +126,15 @@ let
   };
 in
 {
-  nixpkgs.overlays = [ inputs.millennium.overlays.default ];
-
   programs.steam = {
     enable = true;
-    package = pkgs.millennium-steam.override {
+    package = pkgs.steamWithMillennium.override {
       extraProfile = ''
         ${lib.getExe applySettings} || true
+        steam="$HOME/.local/share/Steam"
+        [ ! -L "$steam/ubuntu12_32/libXtst.so.6" ] || rm "$steam/ubuntu12_32/libXtst.so.6"
+        mkdir -p "$steam/ubuntu12_64"
+        ln -sf ${pkgs.millennium}/lib/libmillennium_bootstrap_hhx64.so "$steam/ubuntu12_64/libXtst.so.6"
       '';
     };
     extraCompatPackages = [
@@ -144,12 +150,18 @@ in
       recursive = true;
     };
 
-    xdg.dataFile = lib.mapAttrs' (name: source: {
-      name = "millennium/plugins/${name}";
-      value = {
-        inherit source;
-        recursive = true;
-      };
-    }) plugins;
+    xdg.dataFile = lib.mapAttrs' (
+      name: source:
+      let
+        directory = lib.pathIsDirectory source;
+      in
+      {
+        name = "millennium/plugins/${name}${lib.optionalString (!directory) ".star"}";
+        value = {
+          inherit source;
+          recursive = directory;
+        };
+      }
+    ) plugins;
   };
 }

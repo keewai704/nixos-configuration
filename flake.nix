@@ -239,18 +239,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    millennium = {
-      url = "github:SteamClientHomebrew/Millennium/main?dir=packages/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     millennium-theme-space = {
       url = "github:SpaceTheme/Steam";
       flake = false;
     };
 
     millennium-plugin-size-on-disk = {
-      url = "tarball+https://steambrew.app/api/v1/plugins/download/?id=e73371b61eef68019413475b7642ecc37e53bbbd&n=size-on-disk.zip";
+      url = "file+https://steambrew.app/api/v1/plugins/download/?id=e73371b61eef68019413475b7642ecc37e53bbbd&n=size-on-disk.star";
       flake = false;
     };
 
