@@ -12,7 +12,6 @@
     ./fcitx5-theme.nix
     ./heroic.nix
     ./material-3-expressive
-    ./lumine2
     ./mangohud.nix
     ./modrinth.nix
     ./pi-theme.nix

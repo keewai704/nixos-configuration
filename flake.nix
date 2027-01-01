@@ -43,11 +43,6 @@
       flake = false;
     };
 
-    lumine2 = {
-      url = "github:LumineResearch/Lumine2";
-      flake = false;
-    };
-
     browser-control-mcp = {
       url = "github:eyalzh/browser-control-mcp";
       flake = false;
@@ -213,16 +208,6 @@
     google-sans-flex = {
       url = "file+https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND,opsz,slnt,wdth,wght%5D.ttf";
       flake = false;
-    };
-
-    llama-cpp = {
-      url = "github:ggml-org/llama.cpp/master";
-      flake = false;
-    };
-
-    plamo-app = {
-      url = "git+https://github.com/keewai704/plamo-app?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     aagl = {

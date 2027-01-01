@@ -4,8 +4,6 @@ in
 {
   imports = [
     ./gpu-workloads.nix
-    ./qwen4
-    ./plamo-server.nix
     ./stt-server
     (import ../../../modules/tailnet-web/t3code.nix settings)
     ./wake-on-lan.nix

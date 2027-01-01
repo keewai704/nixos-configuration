@@ -9,35 +9,10 @@ in
     wantedBy = [ "multi-user.target" ];
   };
 
-  systemd.services =
-    lib.genAttrs
-      [
-        "plamo-server"
-        "stt-server"
-      ]
-      (_: {
-        partOf = [ target ];
-        wantedBy = [ target ];
-      })
-    //
-      lib.genAttrs
-        [
-          "qwen4-server"
-          "qwen4-server-proxy"
-        ]
-        (_: {
-          partOf = [ target ];
-        });
-
-  systemd.sockets =
-    lib.genAttrs
-      [
-        "qwen4-server-proxy"
-      ]
-      (_: {
-        partOf = [ target ];
-        wantedBy = [ target ];
-      });
+  systemd.services.stt-server = {
+    partOf = [ target ];
+    wantedBy = [ target ];
+  };
 
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {

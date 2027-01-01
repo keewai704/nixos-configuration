@@ -130,41 +130,6 @@ WORKSPACE_IPC.handle("citrus.stream", (params) => {
   return stream;
 });
 
-function windowFrom(params: unknown) {
-  const id = (params as { id?: string } | undefined)?.id;
-  return id === undefined ? undefined : HYBRID_WINDOW_MANAGER.findWindowById(id);
-}
-
-WORKSPACE_IPC.handle("citrus.windows", () =>
-  HYBRID_WINDOW_MANAGER.listWindows().map((window) => ({
-    id: window.id,
-    appId: window.appId.peek() ?? "",
-    title: window.title.peek(),
-    pid: window.pid ?? null,
-    focused: window.isFocused.peek(),
-    rect: window.position,
-  })),
-);
-WORKSPACE_IPC.handle("citrus.focus", (params) => {
-  const window = windowFrom(params);
-  if (!window) {
-    return false;
-  }
-  HYBRID_WINDOW_MANAGER.activateWindowById(window.id, { instant: true });
-  scheduleWorkspaceBroadcast();
-  return true;
-});
-WORKSPACE_IPC.handle("citrus.close", (params) => {
-  const window = windowFrom(params);
-  window?.close();
-  return window !== undefined;
-});
-WORKSPACE_IPC.handle("citrus.pointer", (params) => {
-  const { x, y } = params as { x: number; y: number };
-  COMPOSITOR.cursor.setPosition({ x, y });
-  return true;
-});
-
 COMPOSITOR.event.onFirstCommit((window) => {
   if (window.state[WINDOW_STATE_FULLSCREEN]()) {
     return;
@@ -205,10 +170,6 @@ function spawn(command: string) {
   COMPOSITOR.process.spawn({ command });
 }
 
-function unlessLumine2(command: string) {
-  spawn(`systemctl --user -q is-active lumine2-client.service || { ${command}; }`);
-}
-
 const ANNOTATE = "satty -f - --copy-command wl-copy";
 
 function captureFocusedWindow() {
@@ -218,7 +179,7 @@ function captureFocusedWindow() {
   if (window) {
     const { x, y, width, height } = window.position;
     const geometry = [x, y, width, height].map(Math.round);
-    unlessLumine2(
+    spawn(
       `grim -g "${geometry[0]},${geometry[1]} ${geometry[2]}x${geometry[3]}" - | ${ANNOTATE}`,
     );
   }
@@ -226,7 +187,7 @@ function captureFocusedWindow() {
 
 const CAPTURE_REGION = `region=$(slurp -d) && grim -g "$region" - | ${ANNOTATE}`;
 const captureScreen = () =>
-  unlessLumine2(
+  spawn(
     `grim -o "${HYBRID_WINDOW_MANAGER.getCurrentMonitorName()}" - | ${ANNOTATE}`,
   );
 
@@ -235,9 +196,6 @@ COMPOSITOR.key.bind("chrome", "Super+B", () => spawn("zen-beta"));
 COMPOSITOR.key.bind("bitwarden", "Super+Shift+B", () => spawn("bitwarden"));
 COMPOSITOR.key.bind("discord", "Super+D", () => spawn("discord"));
 COMPOSITOR.key.bind("dolphin", "Super+E", () => spawn("thunar"));
-COMPOSITOR.key.bind("lumine2-stop", "Super+F12", () =>
-  spawn('touch "$XDG_RUNTIME_DIR/lumine2-stop"'),
-);
 
 COMPOSITOR.key.bind("screenshot", "Super+P", () => spawn(CAPTURE_REGION));
 COMPOSITOR.key.bind("screenshot-region", "Super+Shift+S", () => spawn(CAPTURE_REGION));
@@ -248,7 +206,7 @@ COMPOSITOR.key.bind("screenshot-window-sysrq", "Alt+Sys_Req", captureFocusedWind
 
 const HELD = { repeat: true, locked: true };
 const brightness = (step: string) =>
-  unlessLumine2(
+  spawn(
     `flock -n "$XDG_RUNTIME_DIR/ddcutil.lock" ddcutil --noverify setvcp 10 ${step} 5`,
   );
 COMPOSITOR.key.bind("brightness-down", "Alt+bracketleft", () => brightness("-"), HELD);

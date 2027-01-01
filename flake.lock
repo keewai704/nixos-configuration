@@ -548,39 +548,6 @@
         "url": "https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip"
       }
     },
-    "llama-cpp": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798762332,
-        "narHash": "sha256-l1PvZRRpdCTMETzcJNKRqL1HD8/6IfK2Z8gR7djP3a4=",
-        "owner": "ggml-org",
-        "repo": "llama.cpp",
-        "rev": "2dfe4b4aae1dbb0a23d72d780fe470e8ea7968ee",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ggml-org",
-        "ref": "master",
-        "repo": "llama.cpp",
-        "type": "github"
-      }
-    },
-    "lumine2": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1798394474,
-        "narHash": "sha256-yoFZ9Y5X6H14kFR5gJLOphR4BcX09vC1L4y/Wb+fitE=",
-        "owner": "LumineResearch",
-        "repo": "Lumine2",
-        "rev": "0faaf2ad8dc688fd5b193726e64d4433900103c0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LumineResearch",
-        "repo": "Lumine2",
-        "type": "github"
-      }
-    },
     "magicpath-agent-plugin": {
       "flake": false,
       "locked": {
@@ -1206,27 +1173,6 @@
         "url": "https://github.com/k0valik/pi-blackhole"
       }
     },
-    "plamo-app": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794707541,
-        "narHash": "sha256-vnXY/ekt07XXXR6GMa/HF3Nq3iIAuC7MWslSrxMhcVw=",
-        "ref": "main",
-        "rev": "067eb2d734d46c7aed0243f560c59389817fc09a",
-        "revCount": 22,
-        "type": "git",
-        "url": "https://github.com/keewai704/plamo-app"
-      },
-      "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "https://github.com/keewai704/plamo-app"
-      }
-    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1296,8 +1242,6 @@
         "imozuru": "imozuru",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
-        "llama-cpp": "llama-cpp",
-        "lumine2": "lumine2",
         "magicpath-agent-plugin": "magicpath-agent-plugin",
         "mamba-ssm": "mamba-ssm",
         "material-3-expressive-kde": "material-3-expressive-kde",
@@ -1322,7 +1266,6 @@
         "nixpkgs": "nixpkgs_3",
         "pi": "pi",
         "pi-blackhole": "pi-blackhole",
-        "plamo-app": "plamo-app",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
         "shoji-bar-4": "shoji-bar-4",

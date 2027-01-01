@@ -37,7 +37,7 @@ flake.nix
 │   ├── modules/common
 │   └── hosts/citrus
 │       ├── desktop/         ShojiWM・Material 3 Expressive・アプリの配色・日本語入力・フォント・壁紙
-│       └── services/        GPU サービス（STT・PLaMo・Qwen4）、Wake-on-LAN、Web 公開
+│       └── services/        GPU サービス（STT）、Wake-on-LAN、Web 公開
 └── nixosConfigurations.citrus-installer
     └── hosts/citrus/installer/  インストーラーISO（デスクトップ構成＋インストーラー）
 ```
@@ -220,7 +220,7 @@ NVIDIA ドライバーは 580 番台の `nvidiaPackages.legacy_580`（オープ�
 どちらも上流の `main` を flake 入力にしています。ログイン画面は SDDM で、起動時は keewai として自動ログインします。
 [shojiwm/](hosts/citrus/desktop/shojiwm/) が上流の標準設定の末尾に [citrus.tsx](hosts/citrus/desktop/shojiwm/citrus.tsx) を足して `~/.config/shojiwm` に配り、
 モニターのモード・入力・キー操作・ウィンドウの規則を上書きします。同じ ID のキー割り当ては後から書いた方が有効になります。
-`citrus.tsx` は `citrus.*` という IPC も足し、Sunshine と Lumine 2 は `shojiwm-ipc` などからこれを呼んでウィンドウと仮想出力を操作します。
+`citrus.tsx` は `citrus.*` という IPC も足し、Sunshine は `shojiwm-ipc` からこれを呼んで仮想出力を操作します。
 shoji-bar-4 の設定は `~/.local/state/shoji-bar-4/settings.json` にあり、初回だけ既定値を書き込んで、画面で変えた内容はそのまま残します。壁紙は `~/Pictures/wallpapers` から選びます。
 画面の一部は Super+Shift+S、画面全体は Print、ウィンドウは Alt+Print で撮り、satty で開きます。外部モニターの輝度は ddcutil 経由で Alt+[ で下げ、Alt+] で上げます。
 
@@ -239,23 +239,12 @@ btop・cava・bat・fzf・starship は端末の ANSI 色を使うので、kitty 
 OpenAI 互換の文字起こし API を `https://citrus.tail1e65cd.ts.net/stt/v1` で提供します（[stt-server/](hosts/citrus/services/stt-server/)）。
 RE-USE でノイズ除去してから Whisper large-v3 で文字起こしし、接続元は [settings.nix](hosts/citrus/settings.nix) の端末に限ります。
 
-OpenAI 互換のチャット API を `https://citrus.tail1e65cd.ts.net/qwen4/v1` で提供します（[qwen4/](hosts/citrus/services/qwen4/)）。
-Qwen4 35B A3B の GSQ-RCO IQ3_XXS 量子化（3.25 bit、15.5 GB）を、flake 入力の llama.cpp master で最大 1M トークンの文脈（KV キャッシュは q4_0）で動かします。文脈長は起動時の空き VRAM に合わせて llama.cpp の `--fit` が決め、最低 256k を確保できなければ起動しません。
-ルーティングされる専門家の 40 層はすべて CPU 側のメモリに置き、VRAM はほぼ KV キャッシュに回します。
-20B パラメーターの n-gram 埋め込み表（BF16 で 41 GB）とトークン埋め込みは VRAM に載らず、表はディスクから必要分行だけ読みます。
-モデルは初回起動時に Hugging Face から `/var/lib/qwen4-server/models` へ取得します（あわせて約 57 GB）。
-最初の要求で起動し、15 分使わなければ止まります。動いている間は VRAM を空けるため PLaMo と STT を止め、止まると PLaMo と STT を起動し直します。
-
 Immich の機械学習（スマート検索・顔認識・OCR・重複検出）は両ホストとも使いません。
-
-[lumine2/](hosts/citrus/desktop/lumine2/) は、ゲームを遊ぶ AI の [Lumine 2](https://github.com/LumineResearch/Lumine2) を独自の省メモリ推論エンジンで動かし、平日 9 時から 17 時まで原神を遊ばせます。
-systemd のユーザーユニット `lumine2.target` がサーバー、ゲーム（1920×1080 の窓）、クライアントをまとめて起動・停止し、`lumine2-summary.timer` が 30 分ごとにプレイ内容を DeepSeek で要約して `/mnt/data/lumine2/client/summaries.md` に書き足します。遊んでいる途中で止めるには Super+F12 を押します。
-citrus が眠っていれば 8 時 57 分に RTC で起こします。動いている間は `gpu-workloads.target` を止めます。
 
 日本語入力は fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です。
 Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が壁紙から作ったパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版を Super+Shift+B で開きます。
 ブラウザーは Zen Browser を [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、[zen-browser](hosts/citrus/desktop/zen-browser/default.nix) でポリシーと Sine（mod マネージャー）を設定します。配色は [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能をポリシーで入れて付けます。Zen は既定で Firefox のテーマを無視するので `zen.theme.disable-lightweight` を切り、[pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css)（上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています）を userChrome.css に入れて、テーマの色を Zen 独自の配色変数とワークスペースの背景に渡します。壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/zen` が pywal 形式の `~/.config/desktop-palette/pywalfox/wal/colors.json` を書き直して `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、この色ファイルを読むように起動します。
-Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（Qwen4、PLaMo、STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は壁紙から作ったパレットから `~/.config/heroic/themes/material-you.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
+Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は壁紙から作ったパレットから `~/.config/heroic/themes/material-you.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
 
 Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面を受け取れます（[sunshine/](hosts/citrus/desktop/sunshine/)）。
 アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度の ShojiWM の仮想出力（headless）`sunshine` を作ります。ShojiWM の仮想出力は最大 60 Hz です。
