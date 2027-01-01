@@ -4,7 +4,6 @@ in
 {
   imports = [
     ./gpu-workloads.nix
-    ./immich-machine-learning.nix
     ./qwen4
     ./plamo-server.nix
     ./stt-server

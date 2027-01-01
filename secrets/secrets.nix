@@ -5,7 +5,6 @@ in
 {
   "browser-control-mcp-secret.age".publicKeys = [ citrus ];
   "discord-webhook.age".publicKeys = [ orange ];
-  "immich-api-key.age".publicKeys = [ orange ];
   "penpot-secret-key.age".publicKeys = [ orange ];
   "opencode-api-key.age".publicKeys = [
     orange

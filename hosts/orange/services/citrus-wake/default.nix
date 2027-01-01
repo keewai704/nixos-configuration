@@ -29,7 +29,7 @@ in
   };
 
   systemd.services.citrus-wake = {
-    description = "Send Wake-on-LAN packets to Citrus and relay Immich machine learning";
+    description = "Send Wake-on-LAN packets to Citrus";
     wants = [ "network-online.target" ];
     after = [
       "network-online.target"
@@ -40,9 +40,6 @@ in
       CITRUS_WAKE_PORT = toString citrusWakePort;
       CITRUS_MAC = citrus.lanMac;
       CITRUS_LAN_BROADCAST = lanBroadcast;
-      CITRUS_MACHINE_LEARNING_URL = "${citrus.tailnetOrigin}/immich-machine-learning";
-      CITRUS_ALIVE_URL = "${citrus.tailnetOrigin}/immich-machine-learning-control/alive";
-      SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
     };
     serviceConfig = {
       ExecStart = lib.getExe citrusWake;

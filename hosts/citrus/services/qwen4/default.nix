@@ -22,7 +22,6 @@ let
   gpuServices = [
     "plamo-server.service"
     "stt-server.service"
-    "immich-machine-learning.service"
   ];
 
   llamaCpp = import ./llama-cpp.nix { inherit cudaPkgs inputs lib; };

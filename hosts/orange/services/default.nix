@@ -4,7 +4,6 @@
     ./citrus-wake
     ./health-monitor
     ./immich.nix
-    ./immich-ml-schedule
     ./local-backup
     ./maintenance.nix
     ./penpot

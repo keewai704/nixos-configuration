@@ -22,8 +22,6 @@ in
     //
       lib.genAttrs
         [
-          "immich-machine-learning"
-          "immich-machine-learning-proxy"
           "qwen4-server"
           "qwen4-server-proxy"
         ]
@@ -34,7 +32,6 @@ in
   systemd.sockets =
     lib.genAttrs
       [
-        "immich-machine-learning-proxy"
         "qwen4-server-proxy"
       ]
       (_: {

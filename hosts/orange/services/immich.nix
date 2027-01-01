@@ -9,7 +9,6 @@ let
   inherit (import ../settings.nix)
     immichMediaRoot
     immichPort
-    citrusWakePort
     storageMountUnit
     tailnetHostname
     tailnetOrigin
@@ -66,16 +65,7 @@ in
           transcode = "disabled";
           realtime.enabled = true;
         };
-        machineLearning = {
-          urls = [ "http://127.0.0.1:${toString citrusWakePort}" ];
-          availabilityChecks.enabled = false;
-          clip.modelName = "XLM-Roberta-Large-ViT-H-14__frozen_laion5b_s13b_b90k";
-          facialRecognition = {
-            modelName = "antelopev2";
-            minFaces = 10;
-          };
-          ocr.modelName = "PP-OCRv6_small";
-        };
+        machineLearning.enabled = false;
         server.externalDomain = tailnetOrigin;
       };
     };
