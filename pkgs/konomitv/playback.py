@@ -50,15 +50,15 @@ replace(controller,
 pattern = re.compile(
     r'(?P<start>,[\w$]+=(?P<quality>[\w$]+)=>\{let (?P<api>[\w$]+)=)'
     r'`\$\{(?P=quality)}\$\{(?P<suffix>[\w$]+)}`;return '
-    r'(?P<tenbit>[\w$]+)===!0&&\((?P=api)\+="-10bit"\)'
+    r'(?P<tenbit>[\w$]+)===!0&&\((?P=api)\+=`-10bit`\)'
 )
 
 
 def compatible_quality(match):
     quality = match['quality']
     suffix = match['suffix']
-    return (match['start'] + f'`${{{quality}}}${{{quality}==="240p"?"":{suffix}}}`;return '
-            f'{quality}!=="240p"&&{match["tenbit"]}===!0&&({match["api"]}+="-10bit")')
+    return (match['start'] + f'`${{{quality}}}${{{quality}===`240p`?``:{suffix}}}`;return '
+            f'{quality}!==`240p`&&{match["tenbit"]}===!0&&({match["api"]}+=`-10bit`)')
 
 
 matches = 0

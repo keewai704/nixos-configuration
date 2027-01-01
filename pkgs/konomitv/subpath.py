@@ -55,27 +55,34 @@ for path in [client / 'index.html', client / 'vite.config.mts', *list((client / 
         path.write_text(text.replace('/assets/', '/tv/assets/'))
 
 dist = client / 'dist'
+rewrites = {
+    '${self.location.host}/api': '${self.location.host}/tv/api',
+    '`/local/offline-videos/`': '`/tv/local/offline-videos/`',
+    '"/manifest.webmanifest"': '"/tv/manifest.webmanifest"',
+    '`/sw.js`': '`/tv/sw.js`',
+    'scope:`/`': 'scope:`/tv/`',
+    r'denylist:[/^\/api/,/^\/cdn-cgi/]': r'denylist:[/^\/tv\/api/,/^\/tv\/cdn-cgi/]',
+}
+unmatched = set(rewrites)
 main_entry = re.search(r'<script[^>]+src="/([^"]+)"', (dist / 'index.html').read_text()).group(1)
 for path in dist.rglob('*'):
     if not path.is_file() or path.suffix not in {'.js', '.css', '.html', '.webmanifest'}:
         continue
     text = path.read_text()
     text = text.replace('/assets/', '/tv/assets/')
-    text = text.replace('${self.location.host}/api', '${self.location.host}/tv/api')
-    text = text.replace('"/local/offline-videos/"', '"/tv/local/offline-videos/"')
-    text = text.replace('"/manifest.webmanifest"', '"/tv/manifest.webmanifest"')
-    text = text.replace('"/sw.js"', '"/tv/sw.js"')
-    text = text.replace('scope:"/"', 'scope:"/tv/"')
-    text = text.replace(r'denylist:[/^\/api/,/^\/cdn-cgi/]', r'denylist:[/^\/tv\/api/,/^\/tv\/cdn-cgi/]')
+    for old, new in rewrites.items():
+        if old in text:
+            text = text.replace(old, new)
+            unmatched.discard(old)
     if path == dist / main_entry:
-        text, count = re.subn(r'(history:[\w$]+\()"/"(\),routes:)', r'\1"/tv/"\2', text)
+        text, count = re.subn(r'(\()`/`(\),routes:)', r'\1`/tv/`\2', text)
         if count != 1:
             raise RuntimeError(f'{path}: router base changed upstream ({count})')
-        old = 'routes:[{path:"/",redirect:"/tv/"},{path:"/tv/",name:"TV Home"'
+        old = 'routes:[{path:`/`,redirect:`/tv/`},{path:`/tv/`,name:`TV Home`'
         if text.count(old) != 1:
             raise RuntimeError(f'{path}: TV home route changed upstream')
-        text = text.replace(old, 'routes:[{path:"/tv/",alias:"/",name:"TV Home"')
-        text, count = re.subn(r'("modulepreload",[\w$]+=function\([\w$]+\)\{return)"/"\+', r'\1"/tv/"+', text)
+        text = text.replace(old, 'routes:[{path:`/tv/`,alias:`/`,name:`TV Home`')
+        text, count = re.subn(r'(=function\((?P<url>[\w$]+)\)\{return)`/`(\+(?P=url)\}\()', r'\1`/tv/`\3', text)
         if count != 1:
             raise RuntimeError(f'{path}: Vite preload base changed upstream ({count})')
     if path.suffix == '.webmanifest':
@@ -84,6 +91,9 @@ for path in dist.rglob('*'):
         manifest['start_url'] = '/tv/'
         text = json.dumps(manifest, ensure_ascii=False, separators=(',', ':'))
     path.write_text(text)
+
+if unmatched:
+    raise RuntimeError(f'Client paths changed upstream: {sorted(unmatched)}')
 
 worker = dist / 'sw.js'
 text = worker.read_text()

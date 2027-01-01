@@ -527,11 +527,11 @@
     "konomitv": {
       "flake": false,
       "locked": {
-        "lastModified": 1798026055,
-        "narHash": "sha256-wWvLRPbdLGUd0w5IjdU6XiFl4gLFa1F04ScaHVtqkhI=",
+        "lastModified": 1798744643,
+        "narHash": "sha256-rtFI7VQR8OLV2lCUUOqNl4FfLPGniZ69u3jIHXc7kMI=",
         "ref": "master",
-        "rev": "324813ad01f869c630ad84765ec17e448f4ee771",
-        "revCount": 4398,
+        "rev": "bde5921559daf2c857d32b3f06079ac73ba3c47d",
+        "revCount": 4408,
         "type": "git",
         "url": "https://github.com/tsukumijima/KonomiTV"
       },
@@ -544,7 +544,7 @@
     "konomitv-thirdparty": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-+BtnkFeZIUTt4o9kk0iyv757bvSMPWvZvEPmxnL7Q20=",
+        "narHash": "sha256-6el8yhJSuhpvoBftx9QVMR8EUfubFQemSd4/5T3nkfw=",
         "type": "file",
         "url": "https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip"
       },
