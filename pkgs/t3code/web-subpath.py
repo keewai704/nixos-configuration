@@ -20,8 +20,8 @@ pairing_redirects = 0
 for path in (client / "assets").glob("*.js"):
     source = path.read_text()
     source, count = re.subn(
-        r"(context:\{\},)(defaultPreload:[`\"\']intent[`\"\'])",
-        r'\1basepath:"/t3",\2',
+        r"(routeTree:[\w$]+,history:[\w$]+\([\w$]+\),context:\{\},)",
+        r'\1basepath:"/t3",',
         source,
     )
     routers += count
