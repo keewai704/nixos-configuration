@@ -1,5 +1,5 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   pkgs,
   ...
 }:
@@ -42,7 +42,7 @@ let
 in
 {
   home-manager.users.keewai = {
-    imports = [ (impastoPaletteHook "mangohud" "MangoHud/MangoHud.conf" mangohudConfig) ];
+    imports = [ (paletteHook "mangohud" "MangoHud/MangoHud.conf" mangohudConfig) ];
 
     programs.mangohud.enable = true;
   };

@@ -411,6 +411,18 @@
         "type": "github"
       }
     },
+    "google-sans-flex": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-/opLdm5jHIR/rQcG8qTF0lf1cJgGj2/Y+/KMezO1Kuw=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -490,23 +502,6 @@
         "ref": "main",
         "type": "git",
         "url": "https://github.com/MaryCache/imozuru"
-      }
-    },
-    "impasto": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796306523,
-        "narHash": "sha256-vRmaCom0sQsl55oxxGbKM/RInOsVSyXXMV87oZLkv9I=",
-        "owner": "keewai704",
-        "repo": "impasto",
-        "rev": "d0112a2d8209a6a2fe977e4e49cd56f2bde6c5e0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "keewai704",
-        "ref": "main",
-        "repo": "impasto",
-        "type": "github"
       }
     },
     "jail-nix": {
@@ -618,6 +613,23 @@
         "ref": "main",
         "type": "git",
         "url": "https://github.com/state-spaces/mamba"
+      }
+    },
+    "material-3-expressive-kde": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798053691,
+        "narHash": "sha256-8sO7bQ00tqtZgWdGkfine1xdkyBF70Ulq+8uFBF4k4Y=",
+        "owner": "Agriendos",
+        "repo": "material-3-expressive-kde",
+        "rev": "7157c8264afb7c9c97c0e65638dd30ac923d1eb5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Agriendos",
+        "ref": "main",
+        "repo": "material-3-expressive-kde",
+        "type": "github"
       }
     },
     "mcp-python-sdk-v1": {
@@ -1279,15 +1291,16 @@
         "codex": "codex",
         "edcb": "edcb",
         "foxmcp": "foxmcp",
+        "google-sans-flex": "google-sans-flex",
         "home-manager": "home-manager_2",
         "imozuru": "imozuru",
-        "impasto": "impasto",
         "konomitv": "konomitv",
         "konomitv-thirdparty": "konomitv-thirdparty",
         "llama-cpp": "llama-cpp",
         "lumine2": "lumine2",
         "magicpath-agent-plugin": "magicpath-agent-plugin",
         "mamba-ssm": "mamba-ssm",
+        "material-3-expressive-kde": "material-3-expressive-kde",
         "mcp-python-sdk-v1": "mcp-python-sdk-v1",
         "millennium": "millennium",
         "millennium-plugin-achievement-groups": "millennium-plugin-achievement-groups",
@@ -1312,6 +1325,8 @@
         "plamo-app": "plamo-app",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
+        "shoji-bar-4": "shoji-bar-4",
+        "shojiwm": "shojiwm",
         "sunshine": "sunshine",
         "t3code-nightly": "t3code-nightly",
         "torne-driver": "torne-driver",
@@ -1339,6 +1354,48 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "shoji-bar-4": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798448385,
+        "narHash": "sha256-n8XhJfVjsLoTsD5ZOAdGc22mW0ixmpipi8ll5V9LxjQ=",
+        "owner": "bea4dev",
+        "repo": "shoji-bar-4",
+        "rev": "158cb87fc8f5ef12eefe4b5fdb01489e36796d87",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bea4dev",
+        "ref": "main",
+        "repo": "shoji-bar-4",
+        "type": "github"
+      }
+    },
+    "shojiwm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798727900,
+        "narHash": "sha256-AG4J8Jot7bgnsv3ANuoH0Rgdy40GhilI81EziGDJcFg=",
+        "owner": "bea4dev",
+        "repo": "ShojiWM",
+        "rev": "f5c0119ccdb579109749c62b237523c0e3deb567",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bea4dev",
+        "ref": "main",
+        "repo": "ShojiWM",
         "type": "github"
       }
     },

@@ -1,1 +1,0 @@
-hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")

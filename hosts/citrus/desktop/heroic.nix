@@ -1,5 +1,5 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   inputs,
   lib,
   pkgs,
@@ -13,7 +13,7 @@ let
 
   language = "ja";
 
-  theme = "impasto.css";
+  theme = "material-you.css";
 
   themeCss = pkgs.writers.writePython3Bin "heroic-theme" { flakeIgnore = [ "E501" ]; } ''
     import json
@@ -52,7 +52,7 @@ let
     tertiary_container = mix(surface_hover, green, 18)
     error_container = mix(surface_hover, red, 18)
 
-    css = f"""body.impasto {{
+    css = f"""body.material-you {{
       --accent: {green};
       --accent-overlay: {background};
       --primary: {accent};
@@ -153,7 +153,7 @@ let
 in
 {
   home-manager.users.keewai = {
-    imports = [ (impastoPaletteHook "heroic" "heroic/themes/${theme}" themeCss) ];
+    imports = [ (paletteHook "heroic" "heroic/themes/${theme}" themeCss) ];
 
     home.packages = [ pkgs.heroic ];
 

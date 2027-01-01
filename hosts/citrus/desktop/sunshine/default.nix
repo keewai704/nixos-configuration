@@ -4,15 +4,13 @@
   inputs,
   lib,
   pkgs,
+  shojiwmIpc,
   ...
 }:
 let
   display = pkgs.writeShellApplication {
     name = "sunshine-display";
-    runtimeInputs = [
-      config.programs.hyprland.package
-      pkgs.jq
-    ];
+    runtimeInputs = [ shojiwmIpc ];
     text = builtins.readFile ./display.sh;
   };
 

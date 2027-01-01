@@ -1,5 +1,5 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   inputs,
   lib,
   pkgs,
@@ -8,7 +8,7 @@
 let
   pywalfox = lib.getExe pkgs.pywalfox-native;
 
-  cache = "impasto/pywalfox";
+  cache = "desktop-palette/pywalfox";
 
   host = pkgs.writeShellScript "pywalfox-host" ''
     export XDG_CACHE_HOME="''${XDG_CONFIG_HOME:-$HOME/.config}/${cache}"
@@ -31,8 +31,13 @@ let
     home = os.path.expanduser("~")
     config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
     state = os.environ.get("XDG_STATE_HOME") or os.path.join(home, ".local", "state")
+    try:
+        with open(os.path.join(state, "shoji-bar-4", "settings.json"), encoding="utf-8") as handle:
+            wallpaper = json.load(handle).get("wallpaper")
+    except FileNotFoundError:
+        wallpaper = None
     data = {
-        "wallpaper": os.path.join(state, "quickshell", "current-wallpaper"),
+        "wallpaper": wallpaper or "${../wallpaper.png}",
         "alpha": "100",
         "colors": {f"color{index}": c[key] for index, key in enumerate(order)},
     }
@@ -80,7 +85,7 @@ in
     {
       imports = [
         inputs.zen-browser.homeModules.beta
-        (impastoPaletteHook "zen" "${cache}/wal/colors.json" colors)
+        (paletteHook "zen" "${cache}/wal/colors.json" colors)
       ];
 
       home.file.".mozilla/native-messaging-hosts/pywalfox.json".text = builtins.toJSON {

@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  shojiwmIpc,
   ...
 }:
 let
@@ -62,7 +63,6 @@ let
 
     build-system = [ pkgs.python3Packages.setuptools ];
     dependencies = with pkgs.python3Packages; [
-      evdev
       gymnasium
       jeepney
       numpy
@@ -94,6 +94,12 @@ let
 
   game = pkgs.writers.writePython3Bin "lumine2-game" {
     libraries = [ pkgs.python3Packages.evdev ];
+    makeWrapperArgs = [
+      "--prefix"
+      "PATH"
+      ":"
+      (lib.makeBinPath [ shojiwmIpc ])
+    ];
     flakeIgnore = [
       "E501"
       "W503"

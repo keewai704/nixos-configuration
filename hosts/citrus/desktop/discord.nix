@@ -1,5 +1,5 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   inputs,
   lib,
   pkgs,
@@ -151,7 +151,7 @@ let
 in
 {
   home-manager.users.keewai = {
-    imports = [ (impastoPaletteHook "discord" "Equicord/settings/quickCss.css" quickCss) ];
+    imports = [ (paletteHook "discord" "Equicord/settings/quickCss.css" quickCss) ];
 
     home.activation.equicordDropSystem24 =
       inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ]

@@ -3,167 +3,69 @@ import os
 import shutil
 import socket
 import subprocess
-import sys
 import threading
 import time
-import types
 from pathlib import Path
 
 import cv2
-import gymnasium as gym
 import numpy as np
-from evdev import UInput, ecodes
+import psutil
 
-KEYS = {
-    **{str(digit): getattr(ecodes, f"KEY_{digit}") for digit in range(10)},
-    **{letter: getattr(ecodes, f"KEY_{letter.upper()}") for letter in "abcdefghijklmnopqrstuvwxyz"},
-    **{f"f{number}": getattr(ecodes, f"KEY_F{number}") for number in range(1, 13)},
-    "capslock": ecodes.KEY_CAPSLOCK,
-    "esc": ecodes.KEY_ESC,
-    "alt": ecodes.KEY_LEFTALT,
-    "ctrl": ecodes.KEY_LEFTCTRL,
-    "shift": ecodes.KEY_LEFTSHIFT,
-    "altright": ecodes.KEY_RIGHTALT,
-    "ctrlright": ecodes.KEY_RIGHTCTRL,
-    "shiftright": ecodes.KEY_RIGHTSHIFT,
-    "space": ecodes.KEY_SPACE,
-    "tab": ecodes.KEY_TAB,
-    "backspace": ecodes.KEY_BACKSPACE,
-    "enter": ecodes.KEY_ENTER,
-    "printscreen": ecodes.KEY_SYSRQ,
-    "insert": ecodes.KEY_INSERT,
-    "delete": ecodes.KEY_DELETE,
-    "pageup": ecodes.KEY_PAGEUP,
-    "pagedown": ecodes.KEY_PAGEDOWN,
-    "end": ecodes.KEY_END,
-    "home": ecodes.KEY_HOME,
-    "left": ecodes.KEY_LEFT,
-    "up": ecodes.KEY_UP,
-    "right": ecodes.KEY_RIGHT,
-    "down": ecodes.KEY_DOWN,
-    ";": ecodes.KEY_SEMICOLON,
-    "=": ecodes.KEY_EQUAL,
-    ",": ecodes.KEY_COMMA,
-    "-": ecodes.KEY_MINUS,
-    ".": ecodes.KEY_DOT,
-    "/": ecodes.KEY_SLASH,
-    "`": ecodes.KEY_GRAVE,
-    "[": ecodes.KEY_LEFTBRACE,
-    "\\": ecodes.KEY_BACKSLASH,
-    "]": ecodes.KEY_RIGHTBRACE,
-    "'": ecodes.KEY_APOSTROPHE,
-}
-BUTTONS = {"left": ecodes.BTN_LEFT, "middle": ecodes.BTN_MIDDLE, "right": ecodes.BTN_RIGHT}
 STOP_FLAG = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "lumine2-stop"
+WINDOW_CLASS = os.environ.get("LUMINE2_WINDOW_CLASS") or "steam_proton"
 CAPTURE_INTERVAL = 0.1
 FOCUS_PAUSE_SECONDS = 1800
 ASPECT = 16 / 9
 
-_keyboard = None
-_mouse = None
+
+def _geometry(window):
+    return tuple(round(window["rect"][key]) for key in ("x", "y", "width", "height"))
 
 
-def open_devices():
-    global _keyboard, _mouse
-    try:
-        _keyboard = UInput({ecodes.EV_KEY: sorted(set(KEYS.values()))}, name="lumine2-keyboard")
-        _mouse = UInput({ecodes.EV_KEY: list(BUTTONS.values()),
-                         ecodes.EV_REL: [ecodes.REL_X, ecodes.REL_Y, ecodes.REL_WHEEL]},
-                        name="lumine2-mouse")
-    except PermissionError as exc:
-        raise SystemExit(f"Cannot open /dev/uinput ({exc}); log in again so the uinput group applies.")
-    time.sleep(1)
-
-
-def _emit(device, events):
-    for event_type, code, value in events:
-        device.write(event_type, code, value)
-    device.syn()
-    return True
-
-
-def set_key(key, pressed):
-    code = KEYS.get(key)
-    if code is None:
-        return False
-    return _emit(_keyboard, [(ecodes.EV_KEY, code, int(pressed))])
-
-
-def set_mouse_button(button, pressed):
-    return _emit(_mouse, [(ecodes.EV_KEY, BUTTONS[button], int(pressed))])
-
-
-def move_mouse(dx, dy):
-    return _emit(_mouse, [(ecodes.EV_REL, ecodes.REL_X, dx), (ecodes.EV_REL, ecodes.REL_Y, dy)])
-
-
-def scroll(clicks):
-    return _emit(_mouse, [(ecodes.EV_REL, ecodes.REL_WHEEL, clicks)])
-
-
-class Hyprland:
+class ShojiWM:
     def __init__(self):
-        signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
-        if not signature:
-            raise SystemExit("Run lumine2-client inside the Hyprland session.")
-        self.path = str(Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / signature / ".socket.sock")
+        display = os.environ.get("WAYLAND_DISPLAY")
+        if not display:
+            raise SystemExit("Run lumine2-client inside the ShojiWM session.")
+        self.path = str(Path(os.environ["XDG_RUNTIME_DIR"]) / f"shojiwm-{display}.sock")
 
-    def request(self, command):
+    def request(self, method, params=None):
         with socket.socket(socket.AF_UNIX) as connection:
+            connection.settimeout(10)
             connection.connect(self.path)
-            connection.sendall(command.encode())
-            chunks = []
-            while chunk := connection.recv(65536):
-                chunks.append(chunk)
-        return b"".join(chunks).decode()
+            connection.sendall(json.dumps({"id": 1, "method": method, "params": params}).encode() + b"\n")
+            for line in connection.makefile(encoding="utf-8"):
+                answer = json.loads(line)
+                if answer.get("id") != 1:
+                    continue
+                if "error" in answer:
+                    raise RuntimeError(answer["error"])
+                return answer.get("result")
+        raise RuntimeError("ShojiWM closed the connection")
 
-    def query(self, command):
-        return json.loads(self.request(f"j/{command}"))
+    def windows(self):
+        return self.request("citrus.windows")
 
-    def clients(self):
-        return self.query("clients")
-
-    def window(self, address):
-        return next((client for client in self.clients()
-                     if int(client["address"], 16) == address and client["mapped"]), None)
+    def window(self, window_id):
+        return next((window for window in self.windows() if window["id"] == window_id), None)
 
     def active(self):
-        address = self.query("activewindow").get("address")
-        return int(address, 16) if address else 0
+        return next((window["id"] for window in self.windows() if window["focused"]), 0)
 
-    def focus(self, address):
-        self.request(f'dispatch hl.dsp.focus({{ window = "address:{address:#x}" }})')
+    def title(self, window_id):
+        return (self.window(window_id) or {}).get("title", "")
 
-    def caps_lock(self):
-        return any(keyboard.get("main") and keyboard.get("capsLock")
-                   for keyboard in self.query("devices")["keyboards"])
+    def focus(self, window_id):
+        self.request("citrus.focus", {"id": window_id})
 
-
-hyprland = None
-
-
-def _install_shims():
-    win32gui = types.ModuleType("win32gui")
-    win32gui.IsWindow = lambda hwnd: hyprland.window(hwnd) is not None
-    win32gui.GetForegroundWindow = lambda: hyprland.active()
-    win32gui.SetForegroundWindow = lambda hwnd: hyprland.focus(hwnd)
-    win32gui.IsIconic = lambda hwnd: False
-    win32gui.ShowWindow = lambda hwnd, command: None
-    win32gui.GetWindowText = lambda hwnd: (hyprland.window(hwnd) or {}).get("title", "")
-    win32con = types.ModuleType("win32con")
-    win32con.SW_RESTORE = 9
-    pywintypes = types.ModuleType("pywintypes")
-    pywintypes.error = OSError
-    sys.modules.update({"win32gui": win32gui, "win32con": win32con, "pywintypes": pywintypes,
-                        "lumine2_client.env.windows_input": sys.modules[__name__]})
+    def center_pointer(self, window_id):
+        window = self.window(window_id)
+        if window:
+            x, y, width, height = _geometry(window)
+            self.request("citrus.pointer", {"x": x + width // 2, "y": y + height // 2})
 
 
-def _executable(pid):
-    try:
-        argv0 = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0", 1)[0].decode(errors="replace")
-    except OSError:
-        return ""
-    return argv0.replace("\\", "/").rsplit("/", 1)[-1]
+shojiwm = None
 
 
 def _crop(frame):
@@ -179,77 +81,120 @@ def _crop(frame):
     return frame
 
 
+class Capture:
+    def __init__(self, window, store_frame, capture_failed, capture_closed):
+        self.window = window
+        self.store_frame = store_frame
+        self.capture_failed = capture_failed
+        self.capture_closed = capture_closed
+        self.aspect_reported = False
+        self.stopped = threading.Event()
+        threading.Thread(target=self.run, name="lumine2-capture", daemon=True).start()
+
+    def stop(self):
+        self.stopped.set()
+
+    def set_window(self, window):
+        self.window = window
+
+    def run(self):
+        try:
+            while not self.stopped.is_set():
+                started = time.monotonic()
+                window = shojiwm.window(self.window or shojiwm.active())
+                if window:
+                    self.capture(window, started)
+                self.stopped.wait(max(0, CAPTURE_INTERVAL - (time.monotonic() - started)))
+        except Exception as exc:
+            self.capture_failed(exc)
+        finally:
+            self.capture_closed()
+
+    def capture(self, window, started):
+        x, y, width, height = _geometry(window)
+        image = subprocess.run(
+            ["grim", "-c", "-t", "ppm", "-g", f"{x},{y} {width}x{height}", "-"],
+            check=True, capture_output=True).stdout
+        frame = cv2.imdecode(np.frombuffer(image, np.uint8), cv2.IMREAD_COLOR)
+        if frame is None:
+            raise RuntimeError("grim returned an unreadable frame")
+        if self.window and not self.aspect_reported and abs(width / height - ASPECT) > 0.01:
+            self.aspect_reported = True
+            print(f"Game window is {width}x{height}; cropping the centre to 16:9. "
+                  "Set the game to 1920x1080 so the HUD stays in view.", flush=True)
+        self.store_frame(_crop(frame), captured_monotonic=started)
+
+
+def _install_desktop():
+    from lumine2_client.env import linux_desktop
+
+    captures = []
+
+    def start_capture(monitor_index, *, window=None, store_frame, capture_failed,
+                      capture_closed, stop_event=None):
+        captures[:] = [Capture(window, store_frame, capture_failed, capture_closed)]
+        return captures[0]
+
+    def set_capture_window(window):
+        for capture in captures:
+            capture.set_window(window)
+
+    def find_game_windows(process_name):
+        name = process_name.casefold()
+        pids = [process.pid for process in psutil.process_iter(["name", "cmdline"])
+                if linux_desktop.process_matches(process.info["name"], process.info["cmdline"], name)]
+        windows = shojiwm.windows()
+        matches = ([window for window in windows if window["pid"] in pids]
+                   or [window for window in windows if window["appId"].casefold() == name]
+                   or [window for window in windows if pids and window["appId"] == WINDOW_CLASS])
+        matches.sort(key=lambda window: window["rect"]["width"] * window["rect"]["height"], reverse=True)
+        return [(window["pid"] or next(iter(pids), 0), window["id"]) for window in matches]
+
+    def foreground_game_window():
+        window = shojiwm.window(shojiwm.active())
+        if not window:
+            raise RuntimeError("No window is focused; switch to the game during the countdown.")
+        return window["id"], window["pid"]
+
+    vars(linux_desktop).update(
+        start_capture=start_capture,
+        set_capture_window=set_capture_window,
+        find_game_windows=find_game_windows,
+        foreground_game_window=foreground_game_window,
+        foreground_window=shojiwm.active,
+        window_exists=lambda window: shojiwm.window(window) is not None,
+        window_title=shojiwm.title,
+        activate_window=shojiwm.focus,
+        confine_pointer=lambda window: False,
+        center_pointer=shojiwm.center_pointer,
+    )
+
+
 def _environment():
     from lumine2_client.env.game_env import GeneralGameEnv
 
-    class LinuxGameEnv(GeneralGameEnv):
-        def _init_capture(self):
-            stop = threading.Event()
-            self.capture_control = types.SimpleNamespace(stop=stop.set)
-            self._aspect_reported = False
-            threading.Thread(target=self._capture_loop, args=(stop,),
-                             name="lumine2-capture", daemon=True).start()
-
-        def _capture_loop(self, stop):
-            try:
-                while not stop.is_set():
-                    started = time.monotonic()
-                    window = hyprland.window(self.game_hwnd or hyprland.active())
-                    if window:
-                        (x, y), (width, height) = window["at"], window["size"]
-                        image = subprocess.run(
-                            ["grim", "-c", "-t", "ppm", "-g", f"{x},{y} {width}x{height}", "-"],
-                            check=True, capture_output=True).stdout
-                        frame = cv2.imdecode(np.frombuffer(image, np.uint8), cv2.IMREAD_COLOR)
-                        if frame is None:
-                            raise RuntimeError("grim returned an unreadable frame")
-                        if self.game_hwnd and not self._aspect_reported and abs(width / height - ASPECT) > 0.01:
-                            self._aspect_reported = True
-                            print(f"Game window is {width}x{height}; cropping the centre to 16:9. "
-                                  "Set the game to 1920x1080 so the HUD stays in view.", flush=True)
-                        self._store_frame(_crop(frame))
-                    stop.wait(max(0, CAPTURE_INTERVAL - (time.monotonic() - started)))
-            except Exception as exc:
-                self._capture_failed(exc)
-            finally:
-                self.capture_closed.set()
-
-        def _attach_game(self):
-            name = self.process_name.casefold()
-            windows = [client for client in hyprland.clients()
-                       if client["mapped"] and name in {client["class"].casefold(),
-                                                        _executable(client["pid"]).casefold()}]
-            if not windows:
-                raise RuntimeError(f"No visible window for running game process {self.process_name!r}")
-            if len({client["pid"] for client in windows}) > 1:
-                raise RuntimeError(f"Multiple games match {self.process_name!r}; keep only one instance open")
-            window = max(windows, key=lambda client: client["size"][0] * client["size"][1])
-            self.game_hwnd, self.game_pid = int(window["address"], 16), window["pid"]
-            print(f"Attached to {self.process_name} (PID {self.game_pid})", flush=True)
-
+    class ShojiWMGameEnv(GeneralGameEnv):
         def _assert_game_focus(self):
-            import win32gui
-
             self._check_stop()
             if not self.game_hwnd:
                 return False
-            if not win32gui.IsWindow(self.game_hwnd):
+            if not shojiwm.window(self.game_hwnd):
                 raise RuntimeError("The selected game window has closed")
-            if win32gui.GetForegroundWindow() == self.game_hwnd:
+            if shojiwm.active() == self.game_hwnd:
                 return False
             held_keys = self.active_keys.copy()
             started = time.monotonic()
             while True:
                 self._execute_no_op_action()
                 print("Game lost focus; input paused until the game is focused again. "
-                      "(Ctrl+F12 stops)", flush=True)
+                      "(Super+F12 stops)", flush=True)
                 if not self._wait_for_game_focus(FOCUS_PAUSE_SECONDS):
                     raise RuntimeError(
                         f"Game focus was lost for {FOCUS_PAUSE_SECONDS} seconds; aborting input")
                 for key in held_keys:
                     self._check_stop()
-                    if (not win32gui.IsWindow(self.game_hwnd) or
-                            win32gui.GetForegroundWindow() != self.game_hwnd):
+                    if (not shojiwm.window(self.game_hwnd) or
+                            shojiwm.active() != self.game_hwnd):
                         break
                     self.active_keys.add(key)
                     self._set_key(key, True)
@@ -259,30 +204,7 @@ def _environment():
             print("Game focus restored; resuming.", flush=True)
             return True
 
-        def reset(self, seed=None, options=None):
-            gym.Env.reset(self, seed=seed)
-            self._check_stop()
-            self._execute_no_op_action()
-            if self.process_name:
-                self._attach_game()
-                self.refocus_game_window()
-            else:
-                self.game_hwnd = hyprland.active()
-                self.game_pid = (hyprland.window(self.game_hwnd) or {}).get("pid")
-            if hyprland.caps_lock():
-                self.active_keys.add("capslock")
-                try:
-                    self._set_key("capslock", True)
-                finally:
-                    self._release_keys({"capslock"})
-            self._set_key("shift", False)
-            self._set_key("alt", False)
-            if self.process_name:
-                with self.frame_lock:
-                    self.frame_buffer = None
-            return self._get_obs()
-
-    return LinuxGameEnv
+    return ShojiWMGameEnv
 
 
 def _stop_controller():
@@ -307,9 +229,9 @@ def _stop_controller():
 
 
 def main(argv=None):
-    global hyprland
-    hyprland = Hyprland()
-    _install_shims()
+    global shojiwm
+    shojiwm = ShojiWM()
+    _install_desktop()
     home = Path(os.environ.get("LUMINE2_HOME", Path.home() / ".local/share/lumine2")) / "client"
     home.mkdir(parents=True, exist_ok=True)
     config = home / "config.json"
@@ -317,7 +239,6 @@ def main(argv=None):
         shutil.copyfile(Path(os.environ["LUMINE2_DEFAULT_CONFIG"]), config)
         config.chmod(0o644)
     os.chdir(home)
-    open_devices()
 
     from lumine2_client import cli, textlog
     from lumine2_client.env import game_env
@@ -326,11 +247,7 @@ def main(argv=None):
     game_env.GeneralGameEnv = _environment()
     cli.StopController = _stop_controller()
     textlog.install()
-    try:
-        cli.run_evaluation(run_loop, argv)
-    finally:
-        _keyboard.close()
-        _mouse.close()
+    cli.run_evaluation(run_loop, argv)
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ flake.nix
 ├── nixosConfigurations.citrus
 │   ├── modules/common
 │   └── hosts/citrus
-│       ├── desktop/         Hyprland・impasto・アプリの配色・日本語入力・フォント・壁紙
+│       ├── desktop/         ShojiWM・Material 3 Expressive・アプリの配色・日本語入力・フォント・壁紙
 │       └── services/        GPU サービス（STT・PLaMo・Qwen4）、Wake-on-LAN、Web 公開
 └── nixosConfigurations.citrus-installer
     └── hosts/citrus/installer/  インストーラーISO（デスクトップ構成＋インストーラー）
@@ -212,34 +212,29 @@ AMD Ryzen 7 9800X3D・GeForce RTX 5070 Ti・M.2 2TB のデスクトップPCで�
 `linuxPackages-cachyos-latest`（EEVDF・GCC・非LTO）と、CachyOS パッチ適用済みの ZFS を使います。
 カーネルと ZFS は同 flake のバイナリキャッシュから全出力（out・dev・modules）ごと取得できるため、
 NVIDIA モジュールのビルドや initrd の生成でカーネルを再ビルドしません。
-NVIDIA ドライバーは nixpkgs より新しい 620.70.06（オープンカーネルモジュール）を
-[graphics.nix](hosts/citrus/graphics.nix) の `nvidiaPackages.mkDriver` でバージョンとハッシュごと固定します。
-`nix flake update` では更新されないため、更新するときはこの定義を書き換えます。
+NVIDIA ドライバーは 580 番台の `nvidiaPackages.legacy_580`（オープンカーネルモジュール）を
+[graphics.nix](hosts/citrus/graphics.nix) で選びます。580 番台の中の更新は `nix flake update` で入ります。
 このモジュールだけはキャッシュに存在しないためカーネル更新のたびにローカルビルドされます。
 
-デスクトップは Hyprland（UWSM 管理のセッション）と [impasto](https://github.com/andreumassanet/impasto)（Quickshell のシェル）で、
-ログイン画面は impasto のテーマを当てた SDDM です。起動時は keewai として自動ログインします。
-impasto は自分のフォーク [keewai704/impasto](https://github.com/keewai704/impasto) の `main` ブランチを flake 入力にし、変更はパッチではなくそのコミットとして持ちます（作業用のクローンは `~/impasto`）。
-[impasto/](hosts/citrus/desktop/impasto/) がその Quickshell 設定と Hyprland 設定を配り、Nix ストアのパスだけをビルド時に書き換え、
-`hypr/` のファイルを impasto の各モジュールの後に読み込ませて、キー操作・スクロール型レイアウト・モニターのモードを上書きします。
-impasto のドックは使いません。
+デスクトップは [ShojiWM](https://github.com/bea4dev/ShojiWM)（UWSM 管理のセッション）と [shoji-bar-4](https://github.com/bea4dev/shoji-bar-4)（バー・ドック・ランチャー・通知・ロック画面）で、
+どちらも上流の `main` を flake 入力にしています。ログイン画面は SDDM で、起動時は keewai として自動ログインします。
+[shojiwm/](hosts/citrus/desktop/shojiwm/) が上流の標準設定の末尾に [citrus.tsx](hosts/citrus/desktop/shojiwm/citrus.tsx) を足して `~/.config/shojiwm` に配り、
+モニターのモード・入力・キー操作・ウィンドウの規則を上書きします。同じ ID のキー割り当ては後から書いた方が有効になります。
+`citrus.tsx` は `citrus.*` という IPC も足し、Sunshine と Lumine 2 は `shojiwm-ipc` などからこれを呼んでウィンドウと仮想出力を操作します。
+shoji-bar-4 の設定は `~/.local/state/shoji-bar-4/settings.json` にあり、初回だけ既定値を書き込んで、画面で変えた内容はそのまま残します。壁紙は `~/Pictures/wallpapers` から選びます。
+画面の一部は Super+Shift+S、画面全体は Print、ウィンドウは Alt+Print で撮り、satty で開きます。外部モニターの輝度は ddcutil 経由で Alt+[ で下げ、Alt+] で上げます。
 
-配色は impasto が壁紙から作るパレットが元で、背景は純粋な黒（impasto の pure black）にします。
-壁紙や配色を impasto の画面で変えると、その場でパレットを作り直して各アプリへ書き込みます。
-kitty・btop・cava・GTK・Qt は impasto 自身が書き込み、Steam・Discord・Zen Browser・Heroic・Pi・fcitx5・MangoHud は
-`~/.config/impasto/palette-hooks/` のスクリプトが書き直します。bat・fzf・starship は端末の ANSI 色を使うので、kitty の配色に従います。
-フォント・カーソル（Bibata）・アイコン（Papirus-Dark）は [theme.nix](hosts/citrus/desktop/theme.nix) が直接指定し、impasto のシェル自体のアイコンもこのテーマを使います。
-起動前に効くコンソールと Limine の色、Chromium のテーマ色は実行時に変えられないため、[scheme.py](hosts/citrus/desktop/impasto/scheme.py) がビルド時に
-[wallpaper.png](hosts/citrus/desktop/wallpaper.png) から同じ計算で作ったパレットで固定します。このパレットは、各スクリプトが初めて動くときの色にも使います。
-Home Manager の適用では、impasto で選んだ壁紙と配色はそのまま残します。
-非アクティブなウィンドウは半透明になり、Hyprland のアクリル効果が掛かります。
-外部モニターの輝度は ddcutil 経由で impasto から操作し、Alt+[ で下げ、Alt+] で上げます。
-Mod+V で impasto のクリップボード履歴を開きます。
-バーには impasto の Claude Code の使用量モジュールと、フォークで足した OpenCode Go の使用量モジュールを置きます。
-OpenCode Go のモジュールは `/run/agenix/opencode-api-key` のキーで `https://opencode.ai/zen/go/v1/usage` を5分ごとに読み、5時間・週・月の各枠の使用率と次のリセットを表示します。
-この2つとネットワーク・Bluetooth は、iPhone Duo のステータスアイコンに倣ったフォークの `DuoGlyph` で描きます。下の開いた円弧と、その切れ目の4つの点が2つの値を表し、中央にロゴを置きます。
-使用量は円弧が5時間枠、点が週（4分の1ごとに1つ点灯）です。ネットワークは円弧が Wi-Fi の電波（インターネットに届く有線なら満タン）、点が受信の速さ（10 kB/s から桁ごとに1つ）です。Bluetooth は円弧が接続中の機器の電池、点が接続中の機器の数です。
-バーの右側の並びは、impasto の画面でまだ変えていない間だけ設定の適用時に書き込みます。
+見た目は [material-3-expressive-kde](https://github.com/Agriendos/material-3-expressive-kde) です（[material-3-expressive/](hosts/citrus/desktop/material-3-expressive/)）。
+Qt アプリには Union の `m3e` スタイル、GTK アプリには Breeze に重ねる CSS、フォントには Google Sans Flex（日本語は Noto Sans CJK JP）を使います。
+上流の Plasma テーマ、KWin のアニメーション、plasmashell のメニュー修正は、Plasma と KWin を使わないため入れていません。
+
+配色は shoji-bar-4 で選んだ壁紙（または色）・明暗・配色の種類が元です。`material-3-expressive-follow` が設定の変更を見て
+kde-material-you-colors の設定を書き直し、kde-material-you-colors が Qt の配色を作り直してから、上流の `m3e-roles` と
+`~/.config/desktop-palette/hooks/` のスクリプトを呼びます。スクリプトは kitty・GTK・Steam・Discord・Zen Browser・Heroic・Pi・fcitx5・MangoHud の配色を書き直します。
+btop・cava・bat・fzf・starship は端末の ANSI 色を使うので、kitty の配色に従います。
+カーソル（Bibata）・アイコン（Papirus-Dark）は [theme.nix](hosts/citrus/desktop/theme.nix) が直接指定します。
+起動前に効くコンソールと Limine の色、Chromium のテーマ色は実行時に変えられないため、[palette.py](hosts/citrus/desktop/material-3-expressive/palette.py) がビルド時に
+[wallpaper.png](hosts/citrus/desktop/wallpaper.png) から作ったパレットで固定します。このパレットは、各スクリプトが初めて動くときの色にも使います。
 
 OpenAI 互換の文字起こし API を `https://citrus.tail1e65cd.ts.net/stt/v1` で提供します（[stt-server/](hosts/citrus/services/stt-server/)）。
 RE-USE でノイズ除去してから Whisper large-v3 で文字起こしし、接続元は [settings.nix](hosts/citrus/settings.nix) の端末に限ります。
@@ -254,16 +249,16 @@ Qwen4 35B A3B の GSQ-RCO IQ3_XXS 量子化（3.25 bit、15.5 GB）を、flake �
 Immich の機械学習（スマート検索・顔認識・OCR・重複検出）は両ホストとも使いません。
 
 [lumine2/](hosts/citrus/desktop/lumine2/) は、ゲームを遊ぶ AI の [Lumine 2](https://github.com/LumineResearch/Lumine2) を独自の省メモリ推論エンジンで動かし、平日 9 時から 17 時まで原神を遊ばせます。
-systemd のユーザーユニット `lumine2.target` がサーバー、ゲーム（1920×1080 の窓）、クライアントをまとめて起動・停止し、`lumine2-summary.timer` が 30 分ごとにプレイ内容を DeepSeek で要約して `/mnt/data/lumine2/client/summaries.md` に書き足します。
+systemd のユーザーユニット `lumine2.target` がサーバー、ゲーム（1920×1080 の窓）、クライアントをまとめて起動・停止し、`lumine2-summary.timer` が 30 分ごとにプレイ内容を DeepSeek で要約して `/mnt/data/lumine2/client/summaries.md` に書き足します。遊んでいる途中で止めるには Super+F12 を押します。
 citrus が眠っていれば 8 時 57 分に RTC で起こします。動いている間は `gpu-workloads.target` を止めます。
 
 日本語入力は fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です。
-Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が impasto のパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版に加えて rbw を入れ、impasto の島に Bitwarden のパネル（フォークのコミット）を足して SUPER+B で開きます。パネルは rbw を呼び、一覧と項目の詳細（ログイン、カード、ID、SSH 鍵、ノート、カスタムフィールド、履歴）を公式クライアントの並びで表示します。アカウントのメールアドレスとサーバーの URL はパネルの中で設定し、リポジトリには書きません。
-ブラウザーは Zen Browser を [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、[zen-browser](hosts/citrus/desktop/zen-browser/default.nix) でポリシーと Sine（mod マネージャー）を設定します。配色は [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能をポリシーで入れて付けます。Zen は既定で Firefox のテーマを無視するので `zen.theme.disable-lightweight` を切り、[pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css)（上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています）を userChrome.css に入れて、テーマの色を Zen 独自の配色変数とワークスペースの背景に渡します。impasto のパレットが変わるたびに `~/.config/impasto/palette-hooks/zen` が pywal 形式の `~/.config/impasto/pywalfox/wal/colors.json` を書き直して `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、この色ファイルを読むように起動します。
-Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、impasto のパレットが変わるたびに `~/.config/impasto/palette-hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（Qwen4、PLaMo、STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は impasto のパレットから `~/.config/heroic/themes/impasto.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
+Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が壁紙から作ったパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版を Super+Shift+B で開きます。
+ブラウザーは Zen Browser を [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、[zen-browser](hosts/citrus/desktop/zen-browser/default.nix) でポリシーと Sine（mod マネージャー）を設定します。配色は [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能をポリシーで入れて付けます。Zen は既定で Firefox のテーマを無視するので `zen.theme.disable-lightweight` を切り、[pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css)（上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています）を userChrome.css に入れて、テーマの色を Zen 独自の配色変数とワークスペースの背景に渡します。壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/zen` が pywal 形式の `~/.config/desktop-palette/pywalfox/wal/colors.json` を書き直して `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、この色ファイルを読むように起動します。
+Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（Qwen4、PLaMo、STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は壁紙から作ったパレットから `~/.config/heroic/themes/material-you.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
 
 Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面を受け取れます（[sunshine/](hosts/citrus/desktop/sunshine/)）。
-アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度とリフレッシュレートの Hyprland の仮想出力（headless）`sunshine` を作ります。
+アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度の ShojiWM の仮想出力（headless）`sunshine` を作ります。ShojiWM の仮想出力は最大 60 Hz です。
 「ミラー」はメインモニターをそのまま配信し、Sunshine がクライアントの解像度とフレームレートに合わせて変換します。
 仮想出力は接続中だけ存在し、セッション終了時や Sunshine の停止時に消して、外したモニターを戻します。
 Sunshine は VoidLink の USB 有線接続に対応した [keewai704/Sunshine](https://github.com/keewai704/Sunshine) のフォークで、usbmuxd を通して USB でつないだ iPad や iPhone と通信します。
@@ -276,8 +271,8 @@ XFS のデータ領域（1TiB、ラベル `Data`、`/mnt/data`）をマウント
 ### インストーラーISO
 
 [installer/default.nix](hosts/citrus/installer/default.nix) は citrus のデスクトップ構成（カーネル・ZFS・NVIDIA・
-Hyprland・impasto・fcitx5/Meltype・コーディングエージェント込み）に NixOS インストーラーの基本構成を合わせた
-ライブISOです。起動すると keewai として Hyprland セッションに自動ログインし（パスワードは `citrus`）、
+ShojiWM・shoji-bar-4・fcitx5/Meltype・コーディングエージェント込み）に NixOS インストーラーの基本構成を合わせた
+ライブISOです。起動すると keewai として ShojiWM セッションに自動ログインし（パスワードは `citrus`）、
 kitty から Claude Code・Codex・Pi がそのまま使えます。インストール作業はこのライブ環境から
 `nixos-install --flake` で行えます。Steam と同梱チャンネルだけは容量削減のため無効化しています。
 

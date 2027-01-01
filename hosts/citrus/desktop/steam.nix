@@ -1,6 +1,6 @@
 {
   config,
-  impastoPaletteHook,
+  paletteHook,
   inputs,
   lib,
   pkgs,
@@ -137,7 +137,7 @@ in
   };
 
   home-manager.users.keewai = {
-    imports = [ (impastoPaletteHook "steam" "millennium/quick.css" quickCss) ];
+    imports = [ (paletteHook "steam" "millennium/quick.css" quickCss) ];
 
     home.file.".local/share/Steam/millennium/themes/${theme}" = {
       source = inputs.millennium-theme-space;

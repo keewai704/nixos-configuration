@@ -195,8 +195,23 @@
       flake = false;
     };
 
-    impasto = {
-      url = "github:keewai704/impasto?ref=main";
+    shojiwm = {
+      url = "github:bea4dev/ShojiWM/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    shoji-bar-4 = {
+      url = "github:bea4dev/shoji-bar-4/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    material-3-expressive-kde = {
+      url = "github:Agriendos/material-3-expressive-kde/main";
+      flake = false;
+    };
+
+    google-sans-flex = {
+      url = "file+https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND,opsz,slnt,wdth,wght%5D.ttf";
       flake = false;
     };
 

@@ -1,13 +1,13 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   lib,
   pkgs,
   ...
 }:
 let
-  theme = "impasto";
+  theme = "material-you";
 
-  statePath = "impasto/palette-hooks-state/fcitx5";
+  statePath = "desktop-palette/state/fcitx5";
 
   reload = lib.getExe' pkgs.dbus "dbus-send";
 
@@ -22,8 +22,8 @@ let
     conf = f"""[Metadata]
     Name=${theme}
     Version=1
-    Author=impasto
-    Description=impasto palette theme
+    Author=keewai
+    Description=Material You palette theme
     ScaleWithDPI=True
 
     [InputPanel]
@@ -220,6 +220,6 @@ in
   };
 
   home-manager.users.keewai.imports = [
-    (impastoPaletteHook "fcitx5" "${statePath}" writeTheme)
+    (paletteHook "fcitx5" "${statePath}" writeTheme)
   ];
 }

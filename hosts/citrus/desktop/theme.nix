@@ -1,5 +1,5 @@
 {
-  impastoSeed,
+  seedPalette,
   lib,
   pkgs,
   ...
@@ -7,7 +7,7 @@
 let
   hex = lib.removePrefix "#";
 
-  ansi = with impastoSeed; [
+  ansi = with seedPalette; [
     background
     red
     green
@@ -43,28 +43,23 @@ in
     };
   };
 
-  qt = {
-    enable = true;
-    platformTheme = "qt5ct";
-  };
-
   programs.dconf.enable = true;
 
   console.colors = map hex ansi;
 
   boot.loader.limine.style = {
-    backdrop = hex impastoSeed.background;
+    backdrop = hex seedPalette.background;
     graphicalTerminal = {
-      background = hex impastoSeed.background;
-      foreground = hex impastoSeed.text;
-      brightBackground = hex impastoSeed.border;
-      brightForeground = hex impastoSeed.text;
+      background = hex seedPalette.background;
+      foreground = hex seedPalette.text;
+      brightBackground = hex seedPalette.border;
+      brightForeground = hex seedPalette.text;
       palette = lib.concatMapStringsSep ";" hex (lib.take 8 ansi);
       brightPalette = lib.concatMapStringsSep ";" hex (lib.drop 8 ansi);
     };
   };
 
-  programs.chromium.extraOpts.BrowserThemeColor = impastoSeed.background;
+  programs.chromium.extraOpts.BrowserThemeColor = seedPalette.background;
 
   home-manager.users.keewai = {
     home.pointerCursor = {

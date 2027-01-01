@@ -11,11 +11,12 @@
     ./discord.nix
     ./fcitx5-theme.nix
     ./heroic.nix
-    ./impasto
+    ./material-3-expressive
     ./lumine2
     ./mangohud.nix
     ./modrinth.nix
     ./pi-theme.nix
+    ./shojiwm
     ./steam.nix
     ./sunshine
     ./theme.nix

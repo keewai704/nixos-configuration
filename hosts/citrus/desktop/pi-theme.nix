@@ -1,14 +1,14 @@
 {
-  impastoPaletteHook,
+  paletteHook,
   inputs,
   pkgs,
   updateJson,
   ...
 }:
 let
-  theme = "impasto";
+  theme = "material-you";
 
-  statePath = "impasto/palette-hooks-state/pi";
+  statePath = "desktop-palette/state/pi";
 
   writeTheme = pkgs.writers.writePython3Bin "pi-theme" { flakeIgnore = [ "E501" ]; } ''
     import json
@@ -95,7 +95,7 @@ let
 in
 {
   home-manager.users.keewai = {
-    imports = [ (impastoPaletteHook "pi" "${statePath}" writeTheme) ];
+    imports = [ (paletteHook "pi" "${statePath}" writeTheme) ];
 
     home.activation.piTheme = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       settings="$HOME/.pi/agent/settings.json"

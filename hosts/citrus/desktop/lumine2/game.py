@@ -22,16 +22,20 @@ WINDOW_TIMEOUT = 600
 EXIT_TIMEOUT = 90
 
 
-def hyprctl(*args):
-    return subprocess.run(
-        ["hyprctl", *args], check=True, capture_output=True, text=True
+def shojiwm(method, **params):
+    output = subprocess.run(
+        ["shojiwm-ipc", method, json.dumps(params)],
+        check=True,
+        capture_output=True,
+        text=True,
     ).stdout
+    return json.loads(output)
 
 
 def game_window():
-    for client in json.loads(hyprctl("clients", "-j")):
-        if client["class"] == GAME_CLASS and client["mapped"]:
-            return client
+    for window in shojiwm("citrus.windows"):
+        if window["appId"] == GAME_CLASS:
+            return window
     return None
 
 
@@ -61,13 +65,12 @@ def click_through_title(device):
         window = game_window()
         if not window:
             continue
-        (x, y), (width, height) = window["at"], window["size"]
-        hyprctl(
-            "dispatch", f'hl.dsp.focus({{ window = "address:{window["address"]}" }})'
-        )
-        hyprctl(
-            "dispatch",
-            f"hl.dsp.cursor.move({{ x = {x + width // 2}, y = {y + height * 3 // 4} }})",
+        rect = window["rect"]
+        shojiwm("citrus.focus", id=window["id"])
+        shojiwm(
+            "citrus.pointer",
+            x=rect["x"] + rect["width"] // 2,
+            y=rect["y"] + rect["height"] * 3 // 4,
         )
         for value in (1, 0):
             device.write(ecodes.EV_KEY, ecodes.BTN_LEFT, value)
@@ -77,12 +80,15 @@ def click_through_title(device):
 
 def start():
     if not game_window():
-        hyprctl("dispatch", f'hl.dsp.exec_cmd("{LAUNCH_CMD}")')
+        subprocess.run(
+            ["systemd-run", "--user", "--collect", "--quiet", "sh", "-c", LAUNCH_CMD],
+            check=True,
+        )
         wait_for_window()
     if TITLE_CLICK_PERIOD <= 0:
         return
     with UInput(
-        {ecodes.EV_KEY: [ecodes.BTN_LEFT], ecodes.EV_REL: [ecodes.EV_REL_X, ecodes.EV_REL_Y]},
+        {ecodes.EV_KEY: [ecodes.BTN_LEFT], ecodes.EV_REL: [ecodes.REL_X, ecodes.REL_Y]},
         name="lumine2-start",
     ) as device:
         click_through_title(device)
@@ -91,10 +97,7 @@ def start():
 def stop():
     window = game_window()
     if window:
-        hyprctl(
-            "dispatch",
-            f'hl.dsp.window.close({{ window = "address:{window["address"]}" }})',
-        )
+        shojiwm("citrus.close", id=window["id"])
     deadline = time.monotonic() + EXIT_TIMEOUT
     while game_running() and time.monotonic() < deadline:
         time.sleep(2)
