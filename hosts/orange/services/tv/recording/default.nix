@@ -29,6 +29,7 @@ in
   systemd.services = {
     tv-recording-encode = {
       description = "Analyze recordings, remove station logos, and verify adaptive HEVC replacement";
+      restartIfChanged = false;
       wantedBy = [ "multi-user.target" ];
       requires = [ "tv-storage-prepare.service" ];
       after = [ "tv-storage-prepare.service" ];
