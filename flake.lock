@@ -180,11 +180,11 @@
     "cc-safety-net": {
       "flake": false,
       "locked": {
-        "lastModified": 1798722468,
-        "narHash": "sha256-AeONuacA8oT9ZjDTgqe4ZW2wCYsUgu+9QgU2w76TQKY=",
+        "lastModified": 1798765417,
+        "narHash": "sha256-3VNdBGrrZCmQ3qClalfd0xCoWIN/8PKg9N7CPNfmBwU=",
         "ref": "main",
-        "rev": "5039a9bdbc62eb2ec8319674de61f886700d51f3",
-        "revCount": 2310,
+        "rev": "d97fd04d8ce667180f133fa90382b40d7a293a16",
+        "revCount": 2311,
         "type": "git",
         "url": "https://github.com/kenryu42/cc-safety-net"
       },
@@ -1349,11 +1349,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1798759141,
-        "narHash": "sha256-FLKKT/NEBIGseZo6nLYN+6EDtxbBiSAYuUQaMmftm2A=",
+        "lastModified": 1798782424,
+        "narHash": "sha256-6fky3n/WmSQ16vNyYfyMqIW/GymS/Bcv/iq9zl/wHMU=",
         "ref": "master",
-        "rev": "44c06f89e5eeda22b111f665fb4d2c5ae802696a",
-        "revCount": 720,
+        "rev": "200d16cf150b43c9587eb0de199227249ee6e493",
+        "revCount": 721,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
