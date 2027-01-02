@@ -55,6 +55,7 @@ flake.nix
 | orange のサービス・ポート・保存先 | [hosts/orange/services/](hosts/orange/services/)、[settings.nix](hosts/orange/settings.nix) |
 | citrus のハードウェア・GPU・起動 | [hosts/citrus/](hosts/citrus/)、[graphics.nix](hosts/citrus/graphics.nix) |
 | citrus のデスクトップ・日本語入力 | [desktop/](hosts/citrus/desktop/) |
+| citrus の 1Password アプリと `op` の連携 | [onepassword.nix](hosts/citrus/desktop/onepassword.nix) |
 | citrus のインストーラーISO | [installer/](hosts/citrus/installer/default.nix)、[.github/workflows/citrus-installer.yml](.github/workflows/citrus-installer.yml) |
 | orange の USB チューナー・EDCB・KonomiTV | [tv/](hosts/orange/services/tv/)、[pkgs/](pkgs/) |
 

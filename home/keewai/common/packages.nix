@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   home.packages = [
+    pkgs._1password-cli
     pkgs.bc
     pkgs.binutils
     pkgs.dnsutils

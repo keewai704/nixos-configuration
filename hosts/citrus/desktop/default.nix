@@ -14,6 +14,7 @@
     ./material-3-expressive
     ./mangohud.nix
     ./modrinth.nix
+    ./onepassword.nix
     ./pi-theme.nix
     ./shojiwm
     ./steam.nix
