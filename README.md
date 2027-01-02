@@ -114,7 +114,7 @@ root のビルドはデーモンを経由しない場合があるため、`syste
 
 ## 秘密情報（1Password）
 
-API キーなどは 1Password の `NixOS` 保管庫に標準カテゴリの API Credential として置き、値は標準フィールドの `credential` に入れます。
+API キーなどは 1Password の `NixOS` 保管庫に標準カテゴリの API Credential として置き、値は標準フィールドの「認証情報」（ID は `credential`）に入れます。
 項目名は「サービス名＋1Password の標準の資格情報名（`API Key`、`Secret Key` など）」にします。
 [OpNix](https://github.com/brizzbuzz/opnix) が起動時と適用時に読み取り専用のサービスアカウントで取得し、
 `/var/lib/opnix/secrets/` に保存します。再起動後に 1Password へ接続できなくても、前回取得した値で動きます。

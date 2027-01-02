@@ -9,6 +9,23 @@ if ((EUID == 0)); then
   exit 1
 fi
 
+item_json() {
+  jq -Rs --arg title "$1" --arg host "$2" '{
+    title: $title,
+    category: "API_CREDENTIAL",
+    fields: [
+      {id: "notesPlain", type: "STRING", purpose: "NOTES", label: "notesPlain"},
+      {id: "username", type: "STRING", label: "ユーザ名"},
+      {id: "credential", type: "CONCEALED", label: "認証情報", value: .},
+      {id: "type", type: "MENU", label: "種類"},
+      {id: "filename", type: "STRING", label: "ファイル名"},
+      {id: "validFrom", type: "DATE", label: "有効開始年"},
+      {id: "expires", type: "DATE", label: "有効期限"},
+      {id: "hostname", type: "STRING", label: "ホスト名", value: $host}
+    ]
+  }'
+}
+
 items=(
   'OpenCode Go API Key=opencode-api-key=opencode.ai'
   'TinyFish API Key=tinyfish-api-key=agent.tinyfish.ai'
@@ -56,7 +73,6 @@ if ! jq -e --arg name "$vault" 'any(.[]; .name == $name)' <<<"$vaults" >/dev/nul
   echo "Created vault: $vault"
 fi
 
-template=$(op item template get 'API Credential')
 titles=$(op item list --vault "$vault" --format json)
 for entry in "${items[@]}"; do
   IFS='=' read -r title legacy_name api_host <<<"$entry"
@@ -78,12 +94,7 @@ for entry in "${items[@]}"; do
     echo "No value for $title" >&2
     exit 1
   fi
-  printf '%s' "$value" | jq -Rs --argjson template "$template" --arg title "$title" --arg host "$api_host" '. as $value
-    | $template
-    | .title = $title
-    | (.fields[] | select(.id == "credential")).value = $value
-    | (.fields[] | select(.id == "hostname")).value = $host
-  ' | op item create --vault "$vault" - >/dev/null
+  printf '%s' "$value" | item_json "$title" "$api_host" | op item create --vault "$vault" - >/dev/null
   echo "Stored: $title"
 done
 
