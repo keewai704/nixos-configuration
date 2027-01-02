@@ -126,8 +126,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    agenix = {
-      url = "github:ryantm/agenix";
+    opnix = {
+      url = "github:brizzbuzz/opnix/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

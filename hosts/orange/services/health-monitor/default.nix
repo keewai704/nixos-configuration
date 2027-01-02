@@ -87,11 +87,12 @@ in
       "sshd.service"
     ];
 
-    age.secrets.discord-webhook = {
-      file = ../../../../secrets/discord-webhook.age;
-      mode = "0400";
-      owner = "root";
-      group = "root";
+    services.onepassword-secrets = {
+      secrets.discordWebhook = {
+        reference = "op://NixOS/Discord Webhook/credential";
+        mode = "0400";
+      };
+      systemdIntegration.services = [ "orange-health-monitor" ];
     };
 
     systemd = {
@@ -106,7 +107,7 @@ in
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe healthMonitor;
-            LoadCredential = "discord-webhook:${config.age.secrets.discord-webhook.path}";
+            LoadCredential = "discord-webhook:${config.services.onepassword-secrets.secretPaths.discordWebhook}";
             StateDirectory = "orange-health-monitor";
             StateDirectoryMode = "0700";
             RuntimeDirectory = "orange-health-monitor";

@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   mkProxyLocation,
   pkgs,
@@ -42,11 +43,20 @@ let
   ];
 in
 {
-  age.secrets.penpot-secret-key = {
-    file = ../../../../secrets/penpot-secret-key.age;
-    mode = "0400";
-    owner = "root";
-    group = "root";
+  services.onepassword-secrets = {
+    secrets.penpotSecretKey = {
+      reference = "op://NixOS/Penpot/credential";
+      mode = "0400";
+    };
+    templates.penpotEnvironment = {
+      path = "penpot.env";
+      content = "PENPOT_SECRET_KEY=${config.services.onepassword-secrets.placeholder.penpotSecretKey}\n";
+      mode = "0400";
+      services = [
+        "docker-penpot-backend"
+        "docker-penpot-exporter"
+      ];
+    };
   };
 
   systemd.tmpfiles.settings.penpot = {
@@ -92,7 +102,7 @@ in
       image = "penpotapp/backend:${penpotVersion}";
       autoStart = true;
       volumes = [ "${assetsDir}:/opt/data/assets" ];
-      environmentFiles = [ "/run/agenix/penpot-secret-key" ];
+      environmentFiles = [ config.services.onepassword-secrets.templatePaths.penpotEnvironment ];
       dependsOn = [
         "penpot-postgres"
         "penpot-valkey"
@@ -118,7 +128,7 @@ in
     penpot-exporter = {
       image = "penpotapp/exporter:${penpotVersion}";
       autoStart = true;
-      environmentFiles = [ "/run/agenix/penpot-secret-key" ];
+      environmentFiles = [ config.services.onepassword-secrets.templatePaths.penpotEnvironment ];
       dependsOn = [ "penpot-valkey" ];
       environment = {
         PENPOT_FLAGS = penpotFlags;

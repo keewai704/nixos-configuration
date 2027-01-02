@@ -4,7 +4,7 @@ The deployment lives in
 [hosts/orange/services/penpot](../../../hosts/orange/services/penpot/default.nix):
 docker backend, six containers (frontend, backend, postgres, exporter, mcp)
 pinned by `penpotVersion` on a dedicated docker network, secret key from
-agenix, and the nginx subpath route.
+1Password through OpNix, and the nginx subpath route.
 
 ## Health
 

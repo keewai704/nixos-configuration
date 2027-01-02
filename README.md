@@ -12,12 +12,11 @@ OS・ハードウェア・システムサービスは **NixOS**、個人のア�
 ├── flake.nix            入力（依存リポジトリ）、各ホストの構成、開発用シェル
 ├── hosts/orange/        ハードウェア、GPU、起動、settings.nix、services/ にサーバー機能
 ├── hosts/citrus/        デスクトップPCのハードウェア、GPU、起動、desktop/ にデスクトップ機能、installer/ にインストーラーISO
-├── modules/common/      Nix、ネットワーク、ユーザー、agenix の秘密情報、Home Manager の接続
+├── modules/common/      Nix、ネットワーク、ユーザー、1Password の秘密情報、Home Manager の接続
 ├── modules/tailnet-web/ nginx と Tailscale Serve の入口、T3 Code の公開経路（orange と citrus で共有）
 ├── home/keewai/common/  個人設定（シェル、Git、コーディングエージェント、T3 Code）
 ├── pkgs/                自作・改造パッケージとパッチ
-├── skills/              Claude Code・Codex に配る個人スキル
-└── secrets/             agenix で暗号化した秘密情報
+└── skills/              Claude Code・Codex に配る個人スキル
 ```
 
 1つの機能が複数のファイルを使う場合は、ディレクトリにまとめて `default.nix` を入口にします
@@ -48,6 +47,7 @@ flake.nix
 | --- | --- |
 | CLI ツールを追加 | [home/keewai/common/packages.nix](home/keewai/common/packages.nix) |
 | シェル・エイリアス・プロンプト | [shell/](home/keewai/common/shell/default.nix)（`starship.toml` も同じ場所） |
+| 秘密情報・API キー | 共通は [secrets.nix](modules/common/secrets.nix)、他は使う機能の `.nix`、登録は [onepassword-provision](pkgs/onepassword-provision/provision.sh) |
 | Git / GitHub CLI | [git.nix](home/keewai/common/git.nix) |
 | Claude Code・Codex・スキル・MCP サーバー | [coding-agents/](home/keewai/common/coding-agents/default.nix)、[skills/](skills/) |
 | T3 Code（nightly サーバー） | [t3code.nix](home/keewai/common/t3code.nix)、[pkgs/t3code](pkgs/t3code/)、[公開経路](modules/tailnet-web/t3code.nix) |
@@ -112,6 +112,32 @@ Nix ストアの GC も同じ制御で動かします。
 root のビルドはデーモンを経由しない場合があるため、`systemd-run` と `ionice` で同じ制御を適用します。
 他の重い root のビルドにも `sudo systemd-run --scope --slice=nix.slice ionice -c 3 nix build …` を使います。
 
+## 秘密情報（1Password）
+
+API キーなどは 1Password の `NixOS` 保管庫に「API 資格情報」として置き、値は `credential` フィールドに入れます。
+[OpNix](https://github.com/brizzbuzz/opnix) が起動時と適用時に読み取り専用のサービスアカウントで取得し、
+`/var/lib/opnix/secrets/` に保存します。再起動後に 1Password へ接続できなくても、前回取得した値で動きます。
+このファイルは暗号化されないため、root と所有者だけが読める権限にしています。
+
+| 項目 | 使うホスト |
+| --- | --- |
+| `OpenCode Go`、`TinyFish` | orange、citrus |
+| `Discord Webhook`、`Penpot` | orange |
+| `Browser Control MCP` | citrus |
+
+新しいホストや、agenix から移行する前のホストでは、適用の前に一度だけ次を実行します。
+
+```sh
+nix run --accept-flake-config .#onepassword-provision
+```
+
+1Password にログインすると、足りない項目を登録し、そのホスト専用のサービスアカウントを作って
+トークンを `/etc/opnix-token` に保存します。ログイン情報は終了時に消します。
+初回の適用後は `sudo systemctl restart home-manager-keewai` で、キーが必要な MCP サーバーを登録します。
+
+1Password で値を変えたら `sudo systemctl restart opnix-secrets` で取り込みます。
+OpNix は1つでも項目が見つからないと、そのホストの値をどれも更新しません。
+
 ## コーディングエージェント
 
 Claude Code・Codex・Pi は全ホストで Home Manager が導入し、どのシェルからでも使えます。
@@ -135,14 +161,13 @@ Pi は [pi.nix](https://github.com/lukasl-dev/pi.nix) の Home Manager モジュ
   Claude Code の `WebSearch` と Codex の組み込み `web_search` は無効にします。
   この回線で常にブロックまたはタイムアウトする DuckDuckGo・Google・Qwant は無効にしてあります。
 - **ブラウザー操作**：[tinyfish/](home/keewai/common/tinyfish/default.nix) が [TinyFish](https://docs.tinyfish.ai/) の
-  リモート MCP サーバーを `tinyfish` として登録します。API キーは [secrets/tinyfish-api-key.age](secrets/tinyfish-api-key.age) を
-  [secrets.nix](modules/common/secrets.nix) が `/run/agenix/tinyfish-api-key` に復号し、接続時にヘッダー生成コマンドが読みます。
-  シークレットが復号できないときは `tinyfish` をどのエージェントにも登録しないので、起動時に接続エラーが出ません。
+  リモート MCP サーバーを `tinyfish` として登録します。API キーは 1Password の `TinyFish` から
+  [secrets.nix](modules/common/secrets.nix) が取得し、接続時にヘッダー生成コマンドが読みます。
+  シークレットを読めないときは `tinyfish` をどのエージェントにも登録しないので、起動時に接続エラーが出ません。
   検索は SearXNG、ページの読み取りは TinyFish の `fetch_content`、クリックや入力が必要な操作だけ
   有料の `run_web_automation` を使うよう、[共通指示](home/keewai/common/coding-agents/shared-instructions.md)で振り分けます。
 - **Pi のモデル**：既定を OpenCode Go（`opencode-go`）の `deepseek-v4.1-flash` にし、推論レベルを `max` にします。API キーは
-  [secrets/opencode-api-key.age](secrets/opencode-api-key.age) を [secrets.nix](modules/common/secrets.nix) が
-  orange と citrus で `/run/agenix/opencode-api-key` に復号し、適用時に `~/.pi/agent/auth.json` へ
+  1Password の `OpenCode Go` から [secrets.nix](modules/common/secrets.nix) が取得し、適用時に `~/.pi/agent/auth.json` へ
   そのファイルを読むコマンドを `opencode-go` 専用の認証として書き込みます。`OPENCODE_API_KEY` を使わないので、
   同じキーを読む従量課金の OpenCode Zen（`opencode`）はモデル一覧に出ません。
   `defaultProjectTrust = "always"` で、どのワークスペースの `.pi/` 設定も確認なしで読み込みます。

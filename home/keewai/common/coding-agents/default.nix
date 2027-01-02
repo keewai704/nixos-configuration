@@ -107,7 +107,7 @@ let
     builtins.toJSON {
       opencode-go = {
         type = "api_key";
-        key = "!${lib.getExe' pkgs.coreutils "cat"} ${osConfig.age.secrets.opencode-api-key.path}";
+        key = "!${lib.getExe' pkgs.coreutils "cat"} ${osConfig.services.onepassword-secrets.secretPaths.opencodeApiKey}";
       };
     }
   );

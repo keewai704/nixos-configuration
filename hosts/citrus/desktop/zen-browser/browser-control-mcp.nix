@@ -5,7 +5,7 @@
   ...
 }:
 let
-  secret = config.age.secrets.browser-control-mcp-secret.path;
+  secret = config.services.onepassword-secrets.secretPaths.browserControlMcpSecret;
 
   server = pkgs.writeShellScript "browser-control-mcp" ''
     EXTENSION_SECRET="$(< ${secret})"
@@ -14,8 +14,8 @@ let
   '';
 in
 {
-  age.secrets.browser-control-mcp-secret = {
-    file = ../../../../secrets/browser-control-mcp-secret.age;
+  services.onepassword-secrets.secrets.browserControlMcpSecret = {
+    reference = "op://NixOS/Browser Control MCP/credential";
     mode = "0400";
     owner = "keewai";
   };

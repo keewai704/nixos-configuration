@@ -1,16 +1,20 @@
 { inputs, ... }:
 {
-  imports = [ inputs.agenix.nixosModules.default ];
+  imports = [ inputs.opnix.nixosModules.default ];
 
-  age.secrets.opencode-api-key = {
-    file = ../../secrets/opencode-api-key.age;
-    mode = "0400";
-    owner = "keewai";
-  };
-
-  age.secrets.tinyfish-api-key = {
-    file = ../../secrets/tinyfish-api-key.age;
-    mode = "0400";
-    owner = "keewai";
+  services.onepassword-secrets = {
+    enable = true;
+    secrets = {
+      opencodeApiKey = {
+        reference = "op://NixOS/OpenCode Go/credential";
+        mode = "0400";
+        owner = "keewai";
+      };
+      tinyfishApiKey = {
+        reference = "op://NixOS/TinyFish/credential";
+        mode = "0400";
+        owner = "keewai";
+      };
+    };
   };
 }

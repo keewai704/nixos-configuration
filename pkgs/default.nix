@@ -30,6 +30,7 @@ in
       upstream = inputs.foxmcp;
       mcpV1 = inputs.mcp-python-sdk-v1;
     };
+    onepassword-provision = final.callPackage ./onepassword-provision { };
     t3code = final.callPackage ./t3code {
       upstream = inputs.t3code-nightly;
       inherit claude-code;

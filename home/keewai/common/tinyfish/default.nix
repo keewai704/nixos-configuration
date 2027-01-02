@@ -3,8 +3,8 @@ let
   headers = pkgs.writers.writePython3 "tinyfish-mcp-headers" {
     flakeIgnore = [ "E501" ];
   } (builtins.readFile ./headers.py);
-  headersHelper = pkgs.writeShellScript "tinyfish-mcp-headers-agenix" ''
-    TINYFISH_API_KEY_FILE=${osConfig.age.secrets.tinyfish-api-key.path} exec ${headers}
+  headersHelper = pkgs.writeShellScript "tinyfish-mcp-headers-onepassword" ''
+    TINYFISH_API_KEY_FILE=${osConfig.services.onepassword-secrets.secretPaths.tinyfishApiKey} exec ${headers}
   '';
 in
 {
