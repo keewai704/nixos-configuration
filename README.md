@@ -134,7 +134,10 @@ nix run --accept-flake-config .#onepassword-provision
 ```
 
 1Password にログインすると、足りない項目を登録し、そのホスト専用のサービスアカウントを作って
-トークンを `/etc/opnix-token` に保存します。ログイン情報は終了時に消します。
+トークンを `/etc/opnix-token` に保存します。アカウントの情報は `~/.config/op/config` に残るので、次回からはパスワードだけで `eval "$(op signin)"` できます。
+手動ログインは30分使わないと切れます。無人で動く処理にはサービスアカウントを使います。
+citrus では 1Password アプリの「設定 → セキュリティ」でシステム認証によるロック解除、「設定 → デベロッパー」で CLI との連携を有効にすると、
+`op` がアプリのログイン状態を使います。このアプリはログイン時に自動で起動します。
 初回の適用から MCP サーバーを登録できるよう、TinyFish のキーも先に配置します。
 
 1Password で値を変えたら `sudo systemctl restart opnix-secrets` で取り込みます。

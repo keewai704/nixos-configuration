@@ -32,13 +32,7 @@ esac
 unset OP_CONNECT_HOST OP_CONNECT_TOKEN OP_SERVICE_ACCOUNT_TOKEN
 sudo -v
 
-OP_CONFIG_DIR=$(mktemp -d)
-export OP_CONFIG_DIR
-cleanup() {
-  op signout >/dev/null 2>&1 || true
-  rm -rf -- "$OP_CONFIG_DIR"
-}
-trap cleanup EXIT
+trap 'op signout >/dev/null 2>&1 || true' EXIT
 
 legacy_value() {
   local file="$legacy_dir/$1"
@@ -47,7 +41,12 @@ legacy_value() {
   fi
 }
 
-session=$(op account add --signin)
+accounts=$(op account list --format json 2>/dev/null || true)
+if jq -e 'length > 0' <<<"${accounts:-[]}" >/dev/null; then
+  session=$(op signin)
+else
+  session=$(op account add --signin)
+fi
 eval "$session"
 unset session
 
