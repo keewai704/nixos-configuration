@@ -19,8 +19,6 @@ item_json() {
       {id: "credential", type: "CONCEALED", label: "認証情報", value: .},
       {id: "type", type: "MENU", label: "種類"},
       {id: "filename", type: "STRING", label: "ファイル名"},
-      {id: "validFrom", type: "DATE", label: "有効開始年"},
-      {id: "expires", type: "DATE", label: "有効期限"},
       {id: "hostname", type: "STRING", label: "ホスト名", value: $host}
     ]
   }'
