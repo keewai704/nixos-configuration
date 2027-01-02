@@ -114,18 +114,20 @@ root のビルドはデーモンを経由しない場合があるため、`syste
 
 ## 秘密情報（1Password）
 
-API キーなどは 1Password の `NixOS` 保管庫に「API 資格情報」として置き、値は `credential` フィールドに入れます。
+API キーなどは 1Password の `NixOS` 保管庫に標準カテゴリの API Credential として置き、値は標準フィールドの `credential` に入れます。
+項目名は「サービス名＋1Password の標準の資格情報名（`API Key`、`Secret Key` など）」にします。
 [OpNix](https://github.com/brizzbuzz/opnix) が起動時と適用時に読み取り専用のサービスアカウントで取得し、
 `/var/lib/opnix/secrets/` に保存します。再起動後に 1Password へ接続できなくても、前回取得した値で動きます。
 このファイルは暗号化されないため、root と所有者だけが読める権限にしています。
 
 | 項目 | 使うホスト |
 | --- | --- |
-| `OpenCode Go`、`TinyFish` | orange、citrus |
-| `Discord Webhook`、`Penpot` | orange |
-| `Browser Control MCP` | citrus |
+| `OpenCode Go API Key`、`TinyFish API Key` | orange、citrus |
+| `Discord Webhook Credential`、`Penpot Secret Key` | orange |
+| `Browser Control MCP Secret Key` | citrus |
 
-新しいホストや、agenix から移行する前のホストでは、適用の前に一度だけ次を実行します。
+新しいホストや、agenix から移行する前のホストでは、適用の前に一度だけ、そのホストの自分のユーザーで次を実行します。
+トークンがないホストでは `nixos-rebuild` の `test` と `switch` が適用前に止まります。
 
 ```sh
 nix run --accept-flake-config .#onepassword-provision
@@ -133,7 +135,7 @@ nix run --accept-flake-config .#onepassword-provision
 
 1Password にログインすると、足りない項目を登録し、そのホスト専用のサービスアカウントを作って
 トークンを `/etc/opnix-token` に保存します。ログイン情報は終了時に消します。
-初回の適用後は `sudo systemctl restart home-manager-keewai` で、キーが必要な MCP サーバーを登録します。
+初回の適用から MCP サーバーを登録できるよう、TinyFish のキーも先に配置します。
 
 1Password で値を変えたら `sudo systemctl restart opnix-secrets` で取り込みます。
 OpNix は1つでも項目が見つからないと、そのホストの値をどれも更新しません。
@@ -161,13 +163,13 @@ Pi は [pi.nix](https://github.com/lukasl-dev/pi.nix) の Home Manager モジュ
   Claude Code の `WebSearch` と Codex の組み込み `web_search` は無効にします。
   この回線で常にブロックまたはタイムアウトする DuckDuckGo・Google・Qwant は無効にしてあります。
 - **ブラウザー操作**：[tinyfish/](home/keewai/common/tinyfish/default.nix) が [TinyFish](https://docs.tinyfish.ai/) の
-  リモート MCP サーバーを `tinyfish` として登録します。API キーは 1Password の `TinyFish` から
+  リモート MCP サーバーを `tinyfish` として登録します。API キーは 1Password の `TinyFish API Key` から
   [secrets.nix](modules/common/secrets.nix) が取得し、接続時にヘッダー生成コマンドが読みます。
   シークレットを読めないときは `tinyfish` をどのエージェントにも登録しないので、起動時に接続エラーが出ません。
   検索は SearXNG、ページの読み取りは TinyFish の `fetch_content`、クリックや入力が必要な操作だけ
   有料の `run_web_automation` を使うよう、[共通指示](home/keewai/common/coding-agents/shared-instructions.md)で振り分けます。
 - **Pi のモデル**：既定を OpenCode Go（`opencode-go`）の `deepseek-v4.1-flash` にし、推論レベルを `max` にします。API キーは
-  1Password の `OpenCode Go` から [secrets.nix](modules/common/secrets.nix) が取得し、適用時に `~/.pi/agent/auth.json` へ
+  1Password の `OpenCode Go API Key` から [secrets.nix](modules/common/secrets.nix) が取得し、適用時に `~/.pi/agent/auth.json` へ
   そのファイルを読むコマンドを `opencode-go` 専用の認証として書き込みます。`OPENCODE_API_KEY` を使わないので、
   同じキーを読む従量課金の OpenCode Zen（`opencode`）はモデル一覧に出ません。
   `defaultProjectTrust = "always"` で、どのワークスペースの `.pi/` 設定も確認なしで読み込みます。

@@ -89,7 +89,7 @@ in
 
     services.onepassword-secrets = {
       secrets.discordWebhook = {
-        reference = "op://NixOS/Discord Webhook/credential";
+        reference = "op://NixOS/Discord Webhook Credential/credential";
         mode = "0400";
       };
       systemdIntegration.services = [ "orange-health-monitor" ];

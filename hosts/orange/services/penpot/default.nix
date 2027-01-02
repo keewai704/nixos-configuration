@@ -45,7 +45,7 @@ in
 {
   services.onepassword-secrets = {
     secrets.penpotSecretKey = {
-      reference = "op://NixOS/Penpot/credential";
+      reference = "op://NixOS/Penpot Secret Key/credential";
       mode = "0400";
     };
     templates.penpotEnvironment = {

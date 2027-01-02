@@ -2,6 +2,7 @@ vault=NixOS
 host=$(hostname)
 token_file=/etc/opnix-token
 legacy_dir=/run/agenix
+secrets_dir=/var/lib/opnix/secrets
 
 if ((EUID == 0)); then
   echo 'Run this as your own user, not with sudo' >&2
@@ -9,18 +10,18 @@ if ((EUID == 0)); then
 fi
 
 items=(
-  'OpenCode Go=opencode-api-key'
-  'TinyFish=tinyfish-api-key'
+  'OpenCode Go API Key=opencode-api-key=opencode.ai'
+  'TinyFish API Key=tinyfish-api-key=agent.tinyfish.ai'
 )
 case "$host" in
   orange)
     items+=(
-      'Discord Webhook=discord-webhook'
-      'Penpot=penpot-secret-key'
+      'Discord Webhook Credential=discord-webhook=discord.com'
+      'Penpot Secret Key=penpot-secret-key=orange.tail1e65cd.ts.net'
     )
     ;;
   citrus)
-    items+=('Browser Control MCP=browser-control-mcp-secret')
+    items+=('Browser Control MCP Secret Key=browser-control-mcp-secret=localhost')
     ;;
   *)
     echo "Unknown host: $host" >&2
@@ -56,10 +57,11 @@ if ! jq -e --arg name "$vault" 'any(.[]; .name == $name)' <<<"$vaults" >/dev/nul
   echo "Created vault: $vault"
 fi
 
+template=$(op item template get 'API Credential')
 titles=$(op item list --vault "$vault" --format json)
 for entry in "${items[@]}"; do
-  title=${entry%%=*}
-  value=$(legacy_value "${entry#*=}")
+  IFS='=' read -r title legacy_name api_host <<<"$entry"
+  value=$(legacy_value "$legacy_name")
   if jq -e --arg title "$title" 'any(.[]?; .title == $title)' <<<"$titles" >/dev/null; then
     stored=$(op read "op://$vault/$title/credential")
     if [[ -n "$value" && "$stored" != "$value" ]]; then
@@ -77,11 +79,12 @@ for entry in "${items[@]}"; do
     echo "No value for $title" >&2
     exit 1
   fi
-  printf '%s' "$value" | jq -Rs --arg title "$title" '{
-    title: $title,
-    category: "API_CREDENTIAL",
-    fields: [{id: "credential", type: "CONCEALED", label: "credential", value: .}]
-  }' | op item create --vault "$vault" - >/dev/null
+  printf '%s' "$value" | jq -Rs --argjson template "$template" --arg title "$title" --arg host "$api_host" '. as $value
+    | $template
+    | .title = $title
+    | (.fields[] | select(.id == "credential")).value = $value
+    | (.fields[] | select(.id == "hostname")).value = $host
+  ' | op item create --vault "$vault" - >/dev/null
   echo "Stored: $title"
 done
 
@@ -96,4 +99,8 @@ for entry in "${items[@]}"; do
 done
 
 printf '%s' "$token" | sudo install -m 0600 -o root -g root /dev/stdin "$token_file"
+
+sudo install -d -m 0751 -o root -g root "$secrets_dir"
+op read "op://$vault/TinyFish API Key/credential" |
+  sudo install -m 0400 -o "$(id -un)" -g root /dev/stdin "$secrets_dir/tinyfishApiKey"
 echo "Ready: $host can read every item it needs"

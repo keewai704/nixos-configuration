@@ -15,7 +15,7 @@ let
 in
 {
   services.onepassword-secrets.secrets.browserControlMcpSecret = {
-    reference = "op://NixOS/Browser Control MCP/credential";
+    reference = "op://NixOS/Browser Control MCP Secret Key/credential";
     mode = "0400";
     owner = "keewai";
   };
