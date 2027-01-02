@@ -5,6 +5,15 @@
       name = "KY";
       email = "249657796+keewai704@users.noreply.github.com";
     };
+    includes = [
+      {
+        condition = "gitdir:~/.cache/nix/";
+        contents = {
+          gc.packRefs = false;
+          maintenance.pack-refs.enabled = false;
+        };
+      }
+    ];
   };
 
   programs.gh = {

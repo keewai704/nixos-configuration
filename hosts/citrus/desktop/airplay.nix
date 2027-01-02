@@ -3,9 +3,10 @@ let
   inherit (import ../settings.nix) lanInterface;
 in
 {
-  services.avahi.publish = {
-    enable = true;
-    userServices = true;
+  services.avahi.settings.publish = {
+    disable-publishing = false;
+    disable-user-service-publishing = false;
+    publish-addresses = true;
   };
 
   systemd.packages = [ pkgs.nqptp ];

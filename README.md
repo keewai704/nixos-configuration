@@ -68,11 +68,11 @@ flake.nix
 ## よく使うコマンド
 
 ```sh
-nix flake update                                                  # 入力をまとめて更新（適用の前に毎回実行してコミット）
+nix flake update --accept-flake-config                            # 入力をまとめて更新（適用の前に毎回実行してコミット）
 sudo systemd-run --scope --slice=nix.slice ionice -c 3 nixos-rebuild test --accept-flake-config --flake .#orange    # 一時的に適用して動作確認（再起動で戻る）
 sudo systemd-run --scope --slice=nix.slice ionice -c 3 nixos-rebuild switch --accept-flake-config --flake .#orange  # 本適用（起動時の既定にもなる）
-nix fmt                                                           # Nix ファイルを整形
-nix develop                                                       # 言語サーバーや整形ツール入りのシェル
+nix fmt --accept-flake-config                                     # Nix ファイルを整形
+nix develop --accept-flake-config                                 # 言語サーバーや整形ツール入りのシェル
 nix build --accept-flake-config .#<パッケージ名>                   # pkgs/ のパッケージを単体でビルド
 ```
 
@@ -95,7 +95,11 @@ Claude Code と Codex は `nixpkgs` をこの flake に合わせてビルドす�
 - 新しい設定を適用する前の最初のビルドでもキャッシュを使えるよう、`nixos-rebuild` と `nix build` には
   `--accept-flake-config` を付けます。初回の適用前に単体ビルドするときは
   `sudo systemd-run --scope --slice=nix.slice ionice -c 3 nix build --accept-flake-config --no-link .#<パッケージ>` を使います
-  （信頼されていない利用者は、flake を受け入れても新しいキャッシュや鍵を追加できないため）。
+  （適用前の `keewai` はまだ信頼されておらず、flake を受け入れても新しいキャッシュや鍵を追加できないため）。
+- 適用後は `keewai` を Nix の `trusted-users` に入れ、flake のキャッシュと GitHub の認証設定を警告なしで使えるようにします。
+  これは root と同等の権限ですが、`keewai` はすでにパスワードなしで `sudo` を使えるため、実質の権限は変わりません。
+- Nix の取得キャッシュ（`~/.cache/nix`）では、[git.nix](home/keewai/common/git.nix) で Git の参照をまとめる処理だけを止めます。
+  まとめられると、Nix が `could not update mtime` と警告するためです。
 - `accept-flake-config` を全体で有効にはしません。中身を確かめた flake のキャッシュ設定だけを受け入れます。
 - `cache.nixos.org` はそのまま使います。
 - citrus の CachyOS カーネル・ZFS は [nix-cachyos-kernel](https://github.com/xddxdd/nix-cachyos-kernel) のキャッシュ

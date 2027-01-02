@@ -17,6 +17,7 @@
         "nix-command"
         "flakes"
       ];
+      trusted-users = [ "keewai" ];
       extra-substituters = [
         "https://nix-community.cachix.org"
       ];
