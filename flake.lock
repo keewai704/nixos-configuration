@@ -520,11 +520,11 @@
     "konomitv": {
       "flake": false,
       "locked": {
-        "lastModified": 1798876683,
-        "narHash": "sha256-3EAsHxmD2l19gtGI8GbHgZthZDC965VFR/l7maUFlBA=",
+        "lastModified": 1798880035,
+        "narHash": "sha256-wjtAOVLSpB4L8PN6mJsYFn8F+e9G1oOBnxrbGoyHfu8=",
         "ref": "master",
-        "rev": "894b098799b68315dcdf00084acb505365e0ce84",
-        "revCount": 4424,
+        "rev": "35353a3d3acdc23034e6d005dd9f7085b72832d5",
+        "revCount": 4428,
         "type": "git",
         "url": "https://github.com/tsukumijima/KonomiTV"
       },
@@ -1288,11 +1288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798795172,
-        "narHash": "sha256-eiQvNE+Z436H0jsaT3pvwL63MyrxPuM2m+6vTekNK1g=",
+        "lastModified": 1798880905,
+        "narHash": "sha256-OPFrG/oCX9+EGeRJCUpYs2drSJZ0KZ3l7MrnrOesHaw=",
         "owner": "bea4dev",
         "repo": "ShojiWM",
-        "rev": "5080b447e87df8a9b2859deaa699c451872262af",
+        "rev": "a5794d1095629bbbd4bbda87f49455c3f630fa39",
         "type": "github"
       },
       "original": {
