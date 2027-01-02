@@ -138,7 +138,7 @@ API キーなどは 1Password の `NixOS` 保管庫に標準カテゴリの API 
 | 項目 | 使うホスト |
 | --- | --- |
 | `OpenCode Go API Key`、`TinyFish API Key` | orange、citrus |
-| `Discord Webhook Credential`、`Penpot Secret Key` | orange |
+| `Discord Webhook Credential` | orange |
 | `Browser Control MCP Secret Key` | citrus |
 
 新しいホストや、agenix から移行する前のホストでは、適用の前に一度だけ、そのホストの自分のユーザーで次を実行します。
@@ -224,7 +224,6 @@ Pi は [pi.nix](https://github.com/lukasl-dev/pi.nix) の Home Manager モジュ
 | `yomiyasu` | 成果物の日本語文書を推敲（共通指示で文書出力時に使用、通常の応答では不使用） |
 | `imozuru` | 知らない分野を原文まで芋づる式に調べて保存 |
 | `magicpath` | MagicPath のデザインを MCP サーバー経由で扱う |
-| `penpot` | orange の Penpot の操作と保守 |
 
 リポジトリ専用の検証手順は [.agents/skills/nixos-validation](.agents/skills/nixos-validation/SKILL.md) にあります。
 
@@ -380,7 +379,6 @@ runner 上でビルドされます。
 | Immich | `https://orange.tail1e65cd.ts.net/` | [immich.nix](hosts/orange/services/immich.nix) |
 | Vaultwarden | `https://orange.tail1e65cd.ts.net/vault/` | [vaultwarden.nix](hosts/orange/services/vaultwarden.nix) |
 | T3 Code | `https://orange.tail1e65cd.ts.net/t3/` | [t3code.nix](hosts/orange/services/t3code.nix) |
-| Penpot | `https://orange.tail1e65cd.ts.net/penpot/` | [penpot/](hosts/orange/services/penpot/default.nix) |
 | KonomiTV | `https://orange.tail1e65cd.ts.net/tv/` | [tv/](hosts/orange/services/tv/) |
 | citrus の起動 | `https://orange.tail1e65cd.ts.net/wake/citrus`（muse からのみ） | [citrus-wake/](hosts/orange/services/citrus-wake/) |
 | Samba | HDD の共有 | [samba.nix](hosts/orange/services/samba.nix) |

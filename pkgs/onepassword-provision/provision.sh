@@ -32,7 +32,6 @@ case "$host" in
   orange)
     items+=(
       'Discord Webhook Credential=discord-webhook=discord.com'
-      'Penpot Secret Key=penpot-secret-key=orange.tail1e65cd.ts.net'
     )
     ;;
   citrus)
@@ -52,7 +51,7 @@ trap 'op signout >/dev/null 2>&1 || true' EXIT
 legacy_value() {
   local file="$legacy_dir/$1"
   if sudo test -s "$file"; then
-    sudo cat "$file" | sed 's/^PENPOT_SECRET_KEY=//'
+    sudo cat "$file"
   fi
 }
 

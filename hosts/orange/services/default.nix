@@ -5,7 +5,6 @@
     ./immich.nix
     ./local-backup
     ./maintenance.nix
-    ./penpot
     ./samba.nix
     ./searxng.nix
     ./smart-tests.nix
