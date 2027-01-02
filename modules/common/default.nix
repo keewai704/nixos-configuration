@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   imports = [
     ./home-manager.nix
@@ -8,6 +8,12 @@
     ./secrets.nix
     ./users.nix
   ];
+
+  _module.args.fillTemplate =
+    file: replacements:
+    lib.replaceStrings (lib.attrNames replacements) (lib.attrValues replacements) (
+      builtins.readFile file
+    );
 
   nixpkgs = {
     config.allowUnfree = true;

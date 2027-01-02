@@ -1,4 +1,3 @@
-{ lib, ... }:
 {
   imports = [
     ./citrus-wake
@@ -17,10 +16,4 @@
     ./vaultwarden.nix
     ./web.nix
   ];
-
-  _module.args.fillTemplate =
-    file: replacements:
-    lib.replaceStrings (lib.attrNames replacements) (lib.attrValues replacements) (
-      builtins.readFile file
-    );
 }

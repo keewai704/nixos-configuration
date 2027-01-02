@@ -23,104 +23,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    torne-driver = {
-      url = "git+https://github.com/keewai704/torne_drv?ref=main";
-      flake = false;
-    };
-
-    sunshine = {
-      url = "git+https://github.com/keewai704/Sunshine?ref=main&submodules=1";
-      flake = false;
-    };
-
-    mirakc = {
-      url = "git+https://github.com/mirakc/mirakc?ref=release";
-      flake = false;
-    };
-
-    mirakc-arib = {
-      url = "git+https://github.com/mirakc/mirakc-arib?ref=main&submodules=1";
-      flake = false;
-    };
-
-    browser-control-mcp = {
-      url = "github:eyalzh/browser-control-mcp";
-      flake = false;
-    };
-
-    foxmcp = {
-      url = "github:ThinkerYzu/foxmcp";
-      flake = false;
-    };
-
-    mcp-python-sdk-v1 = {
-      url = "github:modelcontextprotocol/python-sdk/v1.x";
-      flake = false;
-    };
-
-    mirakc-swagger-ui = {
-      url = "file+https://github.com/swagger-api/swagger-ui/archive/refs/heads/master.zip";
-      flake = false;
-    };
-
-    cachyos-limine-splash = {
-      url = "file+https://raw.githubusercontent.com/CachyOS/cachyos-wallpapers/develop/usr/share/wallpapers/cachyos-wallpapers/limine-splash.png";
-      flake = false;
-    };
-
-    bondriver-linuxmirakurun = {
-      url = "git+https://github.com/hendecarows/BonDriver_LinuxMirakurun?ref=main";
-      flake = false;
-    };
-
-    b25-decoder = {
-      url = "git+https://github.com/hendecarows/Multi2Dec?ref=master";
-      flake = false;
-    };
-
-    tsreplace = {
-      url = "git+https://github.com/rigaya/tsreplace?ref=master";
-      flake = false;
-    };
-
-    amatsukaze-artifacts = {
-      url = "file+https://api.github.com/repos/rigaya/Amatsukaze/actions/artifacts?per_page=100";
-      flake = false;
-    };
-
-    pyproject-nix = {
-      url = "git+https://github.com/pyproject-nix/pyproject.nix?ref=master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    uv2nix = {
-      url = "git+https://github.com/pyproject-nix/uv2nix?ref=master";
-      inputs.pyproject-nix.follows = "pyproject-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    pyproject-build-systems = {
-      url = "git+https://github.com/pyproject-nix/build-system-pkgs?ref=master";
-      inputs.pyproject-nix.follows = "pyproject-nix";
-      inputs.uv2nix.follows = "uv2nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    edcb = {
-      url = "git+https://github.com/xtne6f/EDCB?ref=work-plus-s";
-      flake = false;
-    };
-
-    konomitv-thirdparty = {
-      url = "file+https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip";
-      flake = false;
-    };
-
-    konomitv = {
-      url = "git+https://github.com/tsukumijima/KonomiTV?ref=master";
-      flake = false;
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -155,18 +57,13 @@
       flake = false;
     };
 
+    claude-code-japanese-guard = {
+      url = "git+https://github.com/minorun365/claude-code-japanese-guard?ref=main";
+      flake = false;
+    };
+
     t3code-nightly = {
       url = "git+https://aur.archlinux.org/t3code-nightly-bin.git?ref=master";
-      flake = false;
-    };
-
-    mamba-ssm = {
-      url = "git+https://github.com/state-spaces/mamba?ref=main";
-      flake = false;
-    };
-
-    nemotronlabs-re-use = {
-      url = "git+https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE?ref=main";
       flake = false;
     };
 
@@ -185,8 +82,27 @@
       flake = false;
     };
 
-    claude-code-japanese-guard = {
-      url = "git+https://github.com/minorun365/claude-code-japanese-guard?ref=main";
+    browser-control-mcp = {
+      url = "github:eyalzh/browser-control-mcp";
+      flake = false;
+    };
+
+    foxmcp = {
+      url = "github:ThinkerYzu/foxmcp";
+      flake = false;
+    };
+
+    mcp-python-sdk-v1 = {
+      url = "github:modelcontextprotocol/python-sdk/v1.x";
+      flake = false;
+    };
+
+    nix-cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel/release";
+    };
+
+    cachyos-limine-splash = {
+      url = "file+https://raw.githubusercontent.com/CachyOS/cachyos-wallpapers/develop/usr/share/wallpapers/cachyos-wallpapers/limine-splash.png";
       flake = false;
     };
 
@@ -210,25 +126,6 @@
       flake = false;
     };
 
-    aagl = {
-      url = "github:ezKEa/aagl-gtk-on-nix/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    chaotic = {
-      url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-    };
-
-    nix-cachyos-kernel = {
-      url = "github:xddxdd/nix-cachyos-kernel/release";
-    };
-
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
-
     nix-meltype = {
       url = "github:aster-void/nix-meltype/main";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -237,6 +134,26 @@
     nixcord = {
       url = "github:4evy/nixcord/main";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    sunshine = {
+      url = "git+https://github.com/keewai704/Sunshine?ref=main&submodules=1";
+      flake = false;
+    };
+
+    aagl = {
+      url = "github:ezKEa/aagl-gtk-on-nix/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    chaotic = {
+      url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
     };
 
     millennium-theme-space = {
@@ -284,6 +201,88 @@
       flake = false;
     };
 
+    nemotronlabs-re-use = {
+      url = "git+https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE?ref=main";
+      flake = false;
+    };
+
+    mamba-ssm = {
+      url = "git+https://github.com/state-spaces/mamba?ref=main";
+      flake = false;
+    };
+
+    torne-driver = {
+      url = "git+https://github.com/keewai704/torne_drv?ref=main";
+      flake = false;
+    };
+
+    mirakc = {
+      url = "git+https://github.com/mirakc/mirakc?ref=release";
+      flake = false;
+    };
+
+    mirakc-arib = {
+      url = "git+https://github.com/mirakc/mirakc-arib?ref=main&submodules=1";
+      flake = false;
+    };
+
+    mirakc-swagger-ui = {
+      url = "file+https://github.com/swagger-api/swagger-ui/archive/refs/heads/master.zip";
+      flake = false;
+    };
+
+    bondriver-linuxmirakurun = {
+      url = "git+https://github.com/hendecarows/BonDriver_LinuxMirakurun?ref=main";
+      flake = false;
+    };
+
+    b25-decoder = {
+      url = "git+https://github.com/hendecarows/Multi2Dec?ref=master";
+      flake = false;
+    };
+
+    edcb = {
+      url = "git+https://github.com/xtne6f/EDCB?ref=work-plus-s";
+      flake = false;
+    };
+
+    konomitv = {
+      url = "git+https://github.com/tsukumijima/KonomiTV?ref=master";
+      flake = false;
+    };
+
+    konomitv-thirdparty = {
+      url = "file+https://nightly.link/tsukumijima/KonomiTV/workflows/build_thirdparty.yaml/master/thirdparty-linux.tar.xz.zip";
+      flake = false;
+    };
+
+    tsreplace = {
+      url = "git+https://github.com/rigaya/tsreplace?ref=master";
+      flake = false;
+    };
+
+    amatsukaze-artifacts = {
+      url = "file+https://api.github.com/repos/rigaya/Amatsukaze/actions/artifacts?per_page=100";
+      flake = false;
+    };
+
+    pyproject-nix = {
+      url = "git+https://github.com/pyproject-nix/pyproject.nix?ref=master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    uv2nix = {
+      url = "git+https://github.com/pyproject-nix/uv2nix?ref=master";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    pyproject-build-systems = {
+      url = "git+https://github.com/pyproject-nix/build-system-pkgs?ref=master";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+      inputs.uv2nix.follows = "uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

@@ -16,12 +16,14 @@ OS・ハードウェア・システムサービスは **NixOS**、個人のア�
 ├── modules/tailnet-web/ nginx と Tailscale Serve の入口、T3 Code の公開経路（orange と citrus で共有）
 ├── home/keewai/common/  個人設定（シェル、Git、コーディングエージェント、T3 Code）
 ├── pkgs/                自作・改造パッケージとパッチ
-└── skills/              Claude Code・Codex に配る個人スキル
+├── skills/              Claude Code・Codex・Pi に配る個人スキル
+└── .agents/skills/      このリポジトリの検証手順（配布しない）
 ```
 
 1つの機能が複数のファイルを使う場合は、ディレクトリにまとめて `default.nix` を入口にします
 （例：`home/keewai/common/shell/`、`hosts/orange/services/tv/`）。シェルスクリプトなどの素材も、
-使う側の `.nix` と同じ場所に置きます。
+使う側の `.nix` と同じ場所に置きます。スクリプトに Nix の値を渡すときは、本文に `@名前@` と書き、
+`fillTemplate`（[modules/common/default.nix](modules/common/default.nix)）で置き換えます。テンプレートを直接実行しないでください。
 
 ### 読み込みの流れ
 
@@ -35,7 +37,12 @@ flake.nix
 ├── nixosConfigurations.citrus
 │   ├── modules/common
 │   └── hosts/citrus
-│       ├── desktop/         ShojiWM・Material 3 Expressive・アプリの配色・日本語入力・フォント・壁紙
+│       ├── desktop/         デスクトップ機能
+│       │   ├── shojiwm/                セッション、ログイン画面、バー
+│       │   ├── material-3-expressive/  壁紙から作る配色と、各アプリへ渡す paletteHook
+│       │   ├── input-method/           キーボード、日本語入力とその配色
+│       │   ├── gaming/                 GameMode、Steam、Heroic などのゲーム環境
+│       │   └── …                       音声、ブラウザー、Discord、配信、フォントなど
 │       └── services/        GPU サービス（STT）、Wake-on-LAN、Web 公開
 └── nixosConfigurations.citrus-installer
     └── hosts/citrus/installer/  インストーラーISO（デスクトップ構成＋インストーラー）
@@ -54,7 +61,10 @@ flake.nix
 | orange のハードウェア・GPU・起動 | [hosts/orange/](hosts/orange/)、[graphics.nix](hosts/orange/graphics.nix) |
 | orange のサービス・ポート・保存先 | [hosts/orange/services/](hosts/orange/services/)、[settings.nix](hosts/orange/settings.nix) |
 | citrus のハードウェア・GPU・起動 | [hosts/citrus/](hosts/citrus/)、[graphics.nix](hosts/citrus/graphics.nix) |
-| citrus のデスクトップ・日本語入力 | [desktop/](hosts/citrus/desktop/) |
+| citrus のデスクトップ | [desktop/](hosts/citrus/desktop/default.nix) |
+| citrus の日本語入力・キーボード | [input-method/](hosts/citrus/desktop/input-method/default.nix) |
+| citrus のゲーム環境 | [gaming/](hosts/citrus/desktop/gaming/default.nix) |
+| citrus の配色 | [material-3-expressive/](hosts/citrus/desktop/material-3-expressive/default.nix)、アプリごとの色は各アプリの `.py` |
 | citrus の 1Password アプリと `op` の連携 | [onepassword.nix](hosts/citrus/desktop/onepassword.nix) |
 | citrus のインストーラーISO | [installer/](hosts/citrus/installer/default.nix)、[.github/workflows/citrus-installer.yml](.github/workflows/citrus-installer.yml) |
 | orange の USB チューナー・EDCB・KonomiTV | [tv/](hosts/orange/services/tv/)、[pkgs/](pkgs/) |
@@ -87,8 +97,9 @@ nix build --accept-flake-config .#<パッケージ名>                   # pkgs/
 
 ## バイナリキャッシュ
 
-`flake.nix` の `nixConfig` と `modules/common/nix.nix` に、nix-community のキャッシュの URL と
-署名鍵を書いています。`nixConfig` には import や計算式が使えないため、両方を手で同じ内容に保ちます。
+キャッシュの URL と署名鍵は `flake.nix` の `nixConfig` にまとめています。nix-community のものだけは
+`modules/common/nix.nix` にも書き、flake を使わないときにも有効にします。`nixConfig` には import や計算式が
+使えないため、この重複は手で同じ内容に保ちます。
 Claude Code と Codex は `nixpkgs` をこの flake に合わせてビルドするため、上流のキャッシュとは
 ストアパスが一致しません。どちらも配布バイナリを取得するだけなので、キャッシュは登録していません。
 
@@ -155,6 +166,12 @@ Pi は [pi.nix](https://github.com/lukasl-dev/pi.nix) の Home Manager モジュ
 `~/.claude` の設定やログイン情報は基本的に Nix で管理しません。例外として
 [coding-agents/](home/keewai/common/coding-agents/default.nix) が次のものを配ります。
 
+| ファイル | 担当 |
+| --- | --- |
+| [claude-code.nix](home/keewai/common/coding-agents/claude-code.nix)、[codex.nix](home/keewai/common/coding-agents/codex.nix)、[pi.nix](home/keewai/common/coding-agents/pi.nix) | エージェントごとのパッケージと設定 |
+| [skills.nix](home/keewai/common/coding-agents/skills.nix) | 共通スキルの配布 |
+| [mcp-servers.nix](home/keewai/common/coding-agents/mcp-servers.nix) | 共通 MCP サーバーの登録と、適用時の設定の書き込み（`sync-config.py`） |
+
 - **スキル**：[skills/](skills/) のディレクトリを `~/.claude/skills/` と `~/.agents/skills/` にリンクします。
   `faster-whisper` だけは citrus の [faster-whisper.nix](hosts/citrus/faster-whisper.nix) が追加します。
   上流のスキル `yomiyasu`（[nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)）と `imozuru`（[MaryCache/imozuru](https://github.com/MaryCache/imozuru)）は
@@ -206,6 +223,8 @@ Pi は [pi.nix](https://github.com/lukasl-dev/pi.nix) の Home Manager モジュ
 | `faster-whisper` | 音声・動画を RE-USE でノイズ除去してから GPU で文字起こし（citrus のみ） |
 | `yomiyasu` | 成果物の日本語文書を推敲（共通指示で文書出力時に使用、通常の応答では不使用） |
 | `imozuru` | 知らない分野を原文まで芋づる式に調べて保存 |
+| `magicpath` | MagicPath のデザインを MCP サーバー経由で扱う |
+| `penpot` | orange の Penpot の操作と保守 |
 
 リポジトリ専用の検証手順は [.agents/skills/nixos-validation](.agents/skills/nixos-validation/SKILL.md) にあります。
 
@@ -251,6 +270,8 @@ NVIDIA ドライバーは 580 番台の `nvidiaPackages.legacy_580`（オープ�
 [graphics.nix](hosts/citrus/graphics.nix) で選びます。580 番台の中の更新は `nix flake update` で入ります。
 このモジュールだけはキャッシュに存在しないためカーネル更新のたびにローカルビルドされます。
 
+### デスクトップと配色
+
 デスクトップは [ShojiWM](https://github.com/bea4dev/ShojiWM)（UWSM 管理のセッション）と [shoji-bar-4](https://github.com/bea4dev/shoji-bar-4)（バー・ドック・ランチャー・通知・ロック画面）で、
 どちらも上流の `main` を flake 入力にしています。ログイン画面は SDDM で、起動時は keewai として自動ログインします。
 [shojiwm/](hosts/citrus/desktop/shojiwm/) が上流の標準設定の末尾に [citrus.tsx](hosts/citrus/desktop/shojiwm/citrus.tsx) を足して `~/.config/shojiwm` に配り、
@@ -271,15 +292,58 @@ btop・cava・bat・fzf・starship は端末の ANSI 色を使うので、kitty 
 起動前に効くコンソールと Limine の色、Chromium のテーマ色は実行時に変えられないため、[palette.py](hosts/citrus/desktop/material-3-expressive/palette.py) がビルド時に
 [wallpaper.png](hosts/citrus/desktop/wallpaper.png) から作ったパレットで固定します。このパレットは、各スクリプトが初めて動くときの色にも使います。
 
+### 文字起こし
+
 OpenAI 互換の文字起こし API を `https://citrus.tail1e65cd.ts.net/stt/v1` で提供します（[stt-server/](hosts/citrus/services/stt-server/)）。
 RE-USE でノイズ除去してから Whisper large-v3 で文字起こしし、接続元は [settings.nix](hosts/citrus/settings.nix) の端末に限ります。
 
-Immich の機械学習（スマート検索・顔認識・OCR・重複検出）は両ホストとも使いません。
+### アプリと入力
 
-日本語入力は fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です。
-Discord は nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入し、Equicord 本体は nixpkgs のものが古く今の Discord で起動しないため [Nixcord](https://github.com/4evy/nixcord) のパッケージだけを使います。外部テーマは使わず、Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、[discord.nix](hosts/citrus/desktop/discord.nix) が壁紙から作ったパレットから Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。Equicord の `settings.json` は、以前使っていた system24 のオンラインテーマの URL を外すほかは書き換えず、画面で変えた設定がそのまま残ります。Bitwarden はデスクトップ版を Super+Shift+B で開きます。
-ブラウザーは Zen Browser を [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、[zen-browser](hosts/citrus/desktop/zen-browser/default.nix) でポリシーと Sine（mod マネージャー）を設定します。配色は [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能をポリシーで入れて付けます。Zen は既定で Firefox のテーマを無視するので `zen.theme.disable-lightweight` を切り、[pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css)（上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています）を userChrome.css に入れて、テーマの色を Zen 独自の配色変数とワークスペースの背景に渡します。壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/zen` が pywal 形式の `~/.config/desktop-palette/pywalfox/wal/colors.json` を書き直して `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、この色ファイルを読むように起動します。
-Steam は [Millennium](https://docs.steambrew.app/) 入りで、[steam.nix](hosts/citrus/desktop/steam.nix) がテーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）とプラグインを flake 入力から配ります。Millennium 本体は nixpkgs の `steamWithMillennium` を使います。プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。配布物が zip のプラグインは `tarball+https`、単一ファイル（`.star`）のプラグインは `file+https` の入力にし、`.star` では入力名の残りをプラグイン名に合わせます。テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。Steam と Discord の Quick CSS は、壁紙から作ったパレットが変わるたびに `~/.config/desktop-palette/hooks/` のスクリプトが書き直し、どちらも開いたまま新しい色になります。Proton-CachyOS を互換ツールとして導入し、`ntsync` モジュールと GameMode を有効にします。GameMode を使うゲームには起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（STT）を止めて GPU を空け、終了すると起動し直します。Ubisoft Connect や Epic のゲームは [Heroic](https://heroicgameslauncher.com/)（[heroic.nix](hosts/citrus/desktop/heroic.nix)）から Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。どちらも [heroic.nix](hosts/citrus/desktop/heroic.nix) が Home Manager の activation で `config.json` と `store/config.json` に書き込みます。配色は壁紙から作ったパレットから `~/.config/heroic/themes/material-you.css` を作り、Heroic 側でそのテーマを選んでおきます。kitty も入っています。
+- **日本語入力**：fcitx5 と [Meltype](https://github.com/aster-void/nix-meltype) です（[input-method/](hosts/citrus/desktop/input-method/default.nix)）。
+- **端末**：kitty です。
+- **Bitwarden**：デスクトップ版を Super+Shift+B で開きます。
+
+**Discord**（[discord/](hosts/citrus/desktop/discord/default.nix)）
+
+- nixpkgs のパッケージに Equicord を組み込んで（`withEquicord`）導入します。nixpkgs の Equicord は古く今の Discord で起動しないため、
+  Equicord 本体だけ [Nixcord](https://github.com/4evy/nixcord) のパッケージを使います。
+- 外部テーマは使いません。Discord 標準の Onyx テーマ（`.theme-midnight`）の色の変数だけを、壁紙から作ったパレットで
+  Quick CSS（`~/.config/Equicord/settings/quickCss.css`）に書いて差し替えます。Discord の外観設定では Onyx を選んでおきます。
+- Equicord の `settings.json` からは、以前使っていた system24 のオンラインテーマの URL だけを外します。画面で変えた設定はそのまま残ります。
+
+**Zen Browser**（[zen-browser/](hosts/citrus/desktop/zen-browser/default.nix)）
+
+- [zen-browser-flake](https://github.com/0xc000022070/zen-browser-flake) から入れて既定のブラウザーにし、ポリシーと Sine（mod マネージャー）を設定します。
+- 配色は、ポリシーで入れる [Pywalfox](https://github.com/Frewacom/pywalfox) 拡張機能で付けます。Zen は既定で Firefox のテーマを無視するので
+  `zen.theme.disable-lightweight` を切ります。
+- [pywal-zen の CSS](hosts/citrus/desktop/zen-browser/pywal-zen/pywal-zen.css) を userChrome.css に入れて、テーマの色を Zen 独自の配色変数と
+  ワークスペースの背景に渡します。上流の selvarn/pywal-zen が削除されたため、MIT ライセンスとともにここに置いています。
+- パレットが変わるたびに `~/.config/desktop-palette/hooks/zen` が pywal 形式の `~/.config/desktop-palette/pywalfox/wal/colors.json` を書き直して
+  `pywalfox update` を送り、開いたままの Zen が新しい色になります。ネイティブホストは `~/.mozilla/native-messaging-hosts/pywalfox.json` から、
+  この色ファイルを読むように起動します。
+
+### ゲーム
+
+共通の設定は [gaming/](hosts/citrus/desktop/gaming/default.nix) にあります。`ntsync` モジュールと GameMode を有効にし、GameMode を使うゲームには
+起動オプション `gamemoderun %command%` を設定します。GameMode の間は `gpu-workloads.target` の GPU サービス（STT）を止めて GPU を空け、
+終了すると起動し直します（[gpu-workloads.nix](hosts/citrus/services/gpu-workloads.nix)）。
+
+**Steam**（[steam/](hosts/citrus/desktop/gaming/steam/default.nix)）
+
+- nixpkgs の `steamWithMillennium` で [Millennium](https://docs.steambrew.app/) を組み込み、テーマ（[SpaceTheme](https://github.com/SpaceTheme/Steam)）と
+  プラグインを flake 入力から配ります。互換ツールとして Proton-CachyOS を導入します。
+- プラグインは `millennium-plugin-` で始まる入力を足すと導入され、`nix flake update` で更新します。配布物が zip なら `tarball+https`、
+  単一ファイル（`.star`）なら `file+https` の入力にし、`.star` では入力名の残りをプラグイン名に合わせます。
+- テーマの色（`--st-*` 変数）とフォントは Millennium の Quick CSS（`~/.config/millennium/quick.css`）に書きます。
+  Steam と Discord の Quick CSS は、パレットが変わると開いたまま新しい色になります。
+
+**Heroic**（[heroic/](hosts/citrus/desktop/gaming/heroic/default.nix)）
+
+- Ubisoft Connect や Epic のゲームを Proton で起動します。ゲームと Wine プレフィックスは `/mnt/data/Games/Heroic` に置き、UI は日本語にします。
+- 保存先・言語・テーマは、Home Manager の activation で `config.json` と `store/config.json` に書き込みます。
+  配色はパレットから `~/.config/heroic/themes/material-you.css` を作ります。
+
+### 画面の配信
 
 Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面を受け取れます（[sunshine/](hosts/citrus/desktop/sunshine/)）。
 アプリは3つで、「拡張ディスプレイ」はメインモニターの中央下に、「このディスプレイのみ」は物理モニターを外したうえで、クライアントが要求した解像度の ShojiWM の仮想出力（headless）`sunshine` を作ります。ShojiWM の仮想出力は最大 60 Hz です。
@@ -287,6 +351,8 @@ Moonlight からは [Sunshine](https://github.com/LizardByte/Sunshine) で画面
 仮想出力は接続中だけ存在し、セッション終了時や Sunshine の停止時に消して、外したモニターを戻します。
 Sunshine は VoidLink の USB 有線接続に対応した [keewai704/Sunshine](https://github.com/keewai704/Sunshine) のフォークで、usbmuxd を通して USB でつないだ iPad や iPhone と通信します。
 初回は `https://localhost:47990` で Web UI のログイン情報を作り、Moonlight の PIN でペアリングします。
+
+### ディスク
 
 M.2 は GPT の3パーティション構成です。[hardware-configuration.nix](hosts/citrus/hardware-configuration.nix) が
 FAT32 の ESP（4GiB、ラベル `CITRUS-ESP`、`/boot`）、ZFS ルート（残り全部、プール `citrus`、データセット `root`）、
@@ -314,6 +380,7 @@ runner 上でビルドされます。
 | Immich | `https://orange.tail1e65cd.ts.net/` | [immich.nix](hosts/orange/services/immich.nix) |
 | Vaultwarden | `https://orange.tail1e65cd.ts.net/vault/` | [vaultwarden.nix](hosts/orange/services/vaultwarden.nix) |
 | T3 Code | `https://orange.tail1e65cd.ts.net/t3/` | [t3code.nix](hosts/orange/services/t3code.nix) |
+| Penpot | `https://orange.tail1e65cd.ts.net/penpot/` | [penpot/](hosts/orange/services/penpot/default.nix) |
 | KonomiTV | `https://orange.tail1e65cd.ts.net/tv/` | [tv/](hosts/orange/services/tv/) |
 | citrus の起動 | `https://orange.tail1e65cd.ts.net/wake/citrus`（muse からのみ） | [citrus-wake/](hosts/orange/services/citrus-wake/) |
 | Samba | HDD の共有 | [samba.nix](hosts/orange/services/samba.nix) |
@@ -326,6 +393,7 @@ runner 上でビルドされます。
   プロキシは [tailnet-web](modules/tailnet-web/default.nix) が渡す `mkProxyLocation`（[proxy.nix](modules/tailnet-web/proxy.nix)）を使い、
   ホスト・HTTPS・クライアントIPの転送を揃えます。接続元を限るルートは `mkClientAllowlist`（[allowlist.nix](modules/tailnet-web/allowlist.nix)）を使います（citrus も同じ）。
 - Intel GPU と QSV のドライバーは [graphics.nix](hosts/orange/graphics.nix) が管理し、Immich とテレビから利用します。
+- Immich の機械学習（スマート検索・顔認識・OCR・重複検出）は両ホストとも使いません。
 - 起動の順番は「HDD のマウント → 共有ディレクトリの準備 → アプリ」です（[storage.nix](hosts/orange/services/storage.nix)）。
 - [local-backup](hosts/orange/services/local-backup/) がバックアップ、[health-monitor](hosts/orange/services/health-monitor/) が
   15 分ごとに異常を Discord へ通知、[smart-tests](hosts/orange/services/smart-tests.nix) がディスクの診断、
@@ -335,8 +403,6 @@ runner 上でビルドされます。
 - 各サービスが `orange.healthMonitor.units` と `loopbackPorts` に監視対象を追加します。
   T3 Code は `userUnits` で `keewai` のユーザーサービスとして、PC/SC は `pcscd.socket` の待受として確認します。
   Web 監視は Immich、Vaultwarden、T3 Code、KonomiTV の応答を確認します。
-- 長いシェル処理は機能ディレクトリ内の `.sh` テンプレートに書き、`@名前@` を `fillTemplate`（[services/default.nix](hosts/orange/services/default.nix)）で
-  置き換えて使います。テンプレートを直接実行しないでください。
 
 ### テレビ
 
