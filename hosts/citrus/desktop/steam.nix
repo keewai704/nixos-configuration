@@ -138,7 +138,7 @@ in
       '';
     };
     extraCompatPackages = [
-      inputs.chaotic.unrestrictedPackages.${pkgs.stdenv.hostPlatform.system}.proton-cachyos
+      inputs.chaotic.unrestrictedPackages.${pkgs.stdenv.hostPlatform.system}.proton-cachyos-bin_edge
     ];
   };
 
