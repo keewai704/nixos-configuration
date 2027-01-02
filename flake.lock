@@ -892,11 +892,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1798875749,
-        "narHash": "sha256-IXeKkh2tieJGsCwFQdaWmx9u+a0yHwq/9+qWro1OJMo=",
+        "lastModified": 1798888585,
+        "narHash": "sha256-LtunY008KIqRbewAzSBtxDxtb1ggqAlvi6kA3tTnhTg=",
         "owner": "4evy",
         "repo": "nixcord",
-        "rev": "3f740d964a2f5cf9ac56d6218f7b905211c00d6f",
+        "rev": "8cee91bbd43e4e282d1c839b7b412af96f6cc37f",
         "type": "github"
       },
       "original": {
@@ -1384,11 +1384,11 @@
     "t3code-nightly": {
       "flake": false,
       "locked": {
-        "lastModified": 1798863362,
-        "narHash": "sha256-ga8fS82bCR8j3nxVZWBcQXKqd/nezEFM3UZxXEyZZ+I=",
+        "lastModified": 1798886866,
+        "narHash": "sha256-kE68HqDOkC0GtBCrU5cshzsCTdsp+FfaLNRwGYG0e/A=",
         "ref": "master",
-        "rev": "701256cf67bb4c6bbaed24c8ef9882026a32eab8",
-        "revCount": 725,
+        "rev": "bb52dbd963018eea5c63db3d5052424b0d8ee05e",
+        "revCount": 726,
         "type": "git",
         "url": "https://aur.archlinux.org/t3code-nightly-bin.git"
       },
